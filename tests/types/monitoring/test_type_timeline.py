@@ -1,6 +1,6 @@
 from unittest.mock import AsyncMock, patch
 
-from centreon_mcp.types.monitoring.timeline import TimelineEvent
+from centreon_mcp.types.monitoring.timeline import TimelineEvent, TimelineFilter, TimelineOrder
 from centreon_mcp.utils.base import Page, PageMetadata
 
 MODULE = "centreon_mcp.types.monitoring.timeline"
@@ -11,19 +11,24 @@ async def test_timeline_list_for_host(request: AsyncMock):
 
     # Setup args
     host_id = 10
-    search = ""
+    filters = [TimelineFilter(event_type="downtime")]
     limit = 50
     page = 1
-    sort_by = ""
+    order = TimelineOrder(field="type", order="ASC")
 
     # Mock request
     request.return_value = {"result": [], "meta": {"page": page, "limit": limit, "total": 0}}
 
     # Call test function
-    result = await TimelineEvent.list_for_host(host_id, search, limit, page, sort_by)
+    result = await TimelineEvent.list_for_host(host_id, filters, limit, page, order)
 
     # Assert request called with right args
-    params = {"search": search, "limit": limit, "page": page, "sort_by": sort_by}
+    params = {
+        "search": '{"$or": [{"$and": [{"type": {"$eq": "downtime"}}]}]}',
+        "limit": limit,
+        "page": page,
+        "sort_by": '{"type": "ASC"}',
+    }
     request.assert_awaited_once_with("GET", f"monitoring/hosts/{host_id}/timeline", params=params)
 
     # Assert results
@@ -36,19 +41,24 @@ async def test_timeline_list_for_service(request: AsyncMock):
     # Setup args
     host_id = 10
     service_id = 10
+    filters = [TimelineFilter(event_type="downtime")]
     limit = 50
     page = 1
-    search = ""
-    sort_by = ""
+    order = TimelineOrder(field="type", order="ASC")
 
     # Mock request
     request.return_value = {"result": [], "meta": {"page": page, "limit": limit, "total": 0}}
 
     # Call test function
-    result = await TimelineEvent.list_for_service(host_id, service_id, search, limit, page, sort_by)
+    result = await TimelineEvent.list_for_service(host_id, service_id, filters, limit, page, order)
 
     # Assert request called with right args
-    params = {"search": search, "limit": 50, "page": 1, "sort_by": ""}
+    params = {
+        "search": '{"$or": [{"$and": [{"type": {"$eq": "downtime"}}]}]}',
+        "limit": limit,
+        "page": page,
+        "sort_by": '{"type": "ASC"}',
+    }
     request.assert_awaited_once_with(
         "GET", f"monitoring/hosts/{host_id}/services/{service_id}/timeline", params=params
     )

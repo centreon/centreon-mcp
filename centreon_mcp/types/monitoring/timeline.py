@@ -1,3 +1,5 @@
+import json
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Literal, Self
 
@@ -59,14 +61,16 @@ class TimelineEvent(BaseModel):
     async def _list(
         cls,
         endpoint: str,
-        search: str | None = None,
+        filters: Sequence[TimelineFilter] | None = None,
         limit: int | None = None,
         page: int | None = None,
-        sort_by: str | None = None,
+        order: TimelineOrder | None = None,
     ) -> Page[Self]:
         """
         Internal method to list timeline events for a resource.
         """
+        search = json.dumps(TimelineFilter.join(filters))
+        sort_by = order.sort_by() if order else None
         params = {"search": search, "limit": limit, "page": page, "sort_by": sort_by}
         content = await request("GET", endpoint, params=params)
         return Page(
@@ -78,29 +82,29 @@ class TimelineEvent(BaseModel):
     async def list_for_host(
         cls,
         host_id: int,
-        search: str | None = None,
+        filters: Sequence[TimelineFilter] | None = None,
         limit: int | None = None,
         page: int | None = None,
-        sort_by: str | None = None,
+        order: TimelineOrder | None = None,
     ) -> Page[Self]:
         """
         List timeline events for a host.
         """
         endpoint = f"monitoring/hosts/{host_id}/timeline"
-        return await cls._list(endpoint, search, limit, page, sort_by)
+        return await cls._list(endpoint, filters, limit, page, order)
 
     @classmethod
     async def list_for_service(
         cls,
         host_id: int,
         service_id: int,
-        search: str | None = None,
+        filters: Sequence[TimelineFilter] | None = None,
         limit: int | None = None,
         page: int | None = None,
-        sort_by: str | None = None,
+        order: TimelineOrder | None = None,
     ) -> Page[Self]:
         """
         List timeline events for a service.
         """
         endpoint = f"monitoring/hosts/{host_id}/services/{service_id}/timeline"
-        return await cls._list(endpoint, search, limit, page, sort_by)
+        return await cls._list(endpoint, filters, limit, page, order)

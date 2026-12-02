@@ -56,7 +56,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [AcknowledgementFilter()],
             AcknowledgementOrder(order="ASC", field="host.state"),
             '{"$or": []}',
-            '{"order":"ASC","field":"host.state"}',
+            '{"host.state": "ASC"}',
             "monitoring/acknowledgements",
             {
                 "id": 10,
@@ -78,7 +78,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [DowntimeFilter(host_name="host_name", is_fixed=True)],
             DowntimeOrder(order="DESC", field="start_time"),
             '{"$or": [{"$and": [{"host.name": {"$lk": "host_name"}}, {"is_fixed": {"$eq": true}}]}]}',
-            '{"order":"DESC","field":"start_time"}',
+            '{"start_time": "DESC"}',
             "monitoring/downtimes",
             {
                 "id": 10,
@@ -97,7 +97,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [MonitoringServerFilter(monitoring_server_id=10, monitoring_server_name="poller_name")],
             MonitoringServerOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"id": {"$eq": 10}}, {"name": {"$lk": "poller_name"}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "monitoring/servers",
             {"id": 10, "name": "monitoring_server_name", "is_running": True},
         ),
@@ -106,7 +106,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [HostGroupFilter(poller_id=10, host_address="host_address")],
             HostGroupOrder(order="ASC", field="host.state"),
             '{"$or": [{"$and": [{"host.address": {"$lk": "host_address"}}, {"poller.id": {"$eq": 10}}]}]}',
-            '{"order":"ASC","field":"host.state"}',
+            '{"host.state": "ASC"}',
             "monitoring/hostgroups",
             {
                 "id": 10,
@@ -118,7 +118,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [ServiceGroupFilter(poller_id=10, host_address="host_address")],
             ServiceGroupOrder(order="ASC", field="host.state"),
             '{"$or": [{"$and": [{"host.address": {"$lk": "host_address"}}, {"poller.id": {"$eq": 10}}]}]}',
-            '{"order":"ASC","field":"host.state"}',
+            '{"host.state": "ASC"}',
             "monitoring/servicegroups",
             {
                 "id": 10,
@@ -130,7 +130,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             [ResourceFilter(resource_parent_name="parent_name", information_like="info_like")],
             ResourceOrder(order="DESC", field="host.address"),
             '{"$or": [{"$and": [{"parent_name": {"$lk": "parent_name"}}, {"information": {"$lk": "info_like"}}]}]}',
-            '{"order":"DESC","field":"host.address"}',
+            '{"host.address": "DESC"}',
             "monitoring/resources",
             {
                 "id": 10,

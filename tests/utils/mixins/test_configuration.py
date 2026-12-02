@@ -371,7 +371,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [CommandFilter(command_name="command_name", command_is_locked=False)],
             CommandOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "command_name"}}, {"is_locked": {"$eq": false}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "configuration/commands",
             {
                 "id": 10,
@@ -388,7 +388,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [HostFilter(host_name="host_name")],
             HostOrder(order="DESC", field="address"),
             '{"$or": [{"$and": [{"name": {"$lk": "host_name"}}]}]}',
-            '{"order":"DESC","field":"address"}',
+            '{"address": "DESC"}',
             "configuration/hosts",
             {
                 "id": 10,
@@ -407,7 +407,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [HostCategoryFilter(host_category_name="host_category_name")],
             HostCategoryOrder(order="DESC", field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "host_category_name"}}]}]}',
-            '{"order":"DESC","field":"alias"}',
+            '{"alias": "DESC"}',
             "configuration/hosts/categories",
             {
                 "id": 10,
@@ -421,7 +421,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [HostGroupFilter(host_group_alias="host_group_alias")],
             HostGroupOrder(order="ASC", field="is_activated"),
             '{"$or": [{"$and": [{"alias": {"$lk": "host_group_alias"}}]}]}',
-            '{"order":"ASC","field":"is_activated"}',
+            '{"is_activated": "ASC"}',
             "configuration/hosts/groups",
             {
                 "id": 10,
@@ -436,7 +436,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [HostSeverityFilter(host_severity_id=10, min_host_severity_level=30)],
             HostSeverityOrder(order="DESC", field="level"),
             '{"$or": [{"$and": [{"id": {"$eq": 10}}, {"level": {"$ge": 30}}]}]}',
-            '{"order":"DESC","field":"level"}',
+            '{"level": "DESC"}',
             "configuration/hosts/severities",
             {
                 "id": 10,
@@ -452,7 +452,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [HostTemplateFilter(host_template_alias="host_template_alias")],
             HostTemplateOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"alias": {"$lk": "host_template_alias"}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "configuration/hosts/templates",
             {
                 "id": 10,
@@ -466,7 +466,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [MonitoringServerFilter(monitoring_server_name="poller_name")],
             MonitoringServerOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "poller_name"}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "configuration/monitoring-servers",
             {
                 "id": 10,
@@ -494,7 +494,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [ServiceFilter(service_name="service_name", service_severity_id=10)],
             ServiceOrder(order="DESC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_name"}}, {"severity.id": {"$eq": 10}}]}]}',
-            '{"order":"DESC","field":"name"}',
+            '{"name": "DESC"}',
             "configuration/services",
             {
                 "id": 10,
@@ -509,7 +509,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [ServiceGroupFilter(service_group_name="service_group_name", host_group_id=10)],
             ServiceGroupOrder(field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_group_name"}}, {"hostgroup.id": {"$eq": 10}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "configuration/services/groups",
             {
                 "id": 10,
@@ -523,7 +523,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [ServiceCategoryFilter(service_category_alias="service_category_alias", host_id=10)],
             ServiceCategoryOrder(field="alias"),
             '{"$or": [{"$and": [{"alias": {"$lk": "service_category_alias"}}, {"host.id": {"$eq": 10}}]}]}',
-            '{"order":"ASC","field":"alias"}',
+            '{"alias": "ASC"}',
             "configuration/services/categories",
             {
                 "id": 10,
@@ -537,7 +537,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [ServiceTemplateFilter(service_template_name="service_template_name")],
             ServiceTemplateOrder(field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_template_name"}}]}]}',
-            '{"order":"ASC","field":"alias"}',
+            '{"alias": "ASC"}',
             "configuration/services/templates",
             {
                 "id": 10,
@@ -551,7 +551,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [ServiceSeverityFilter(service_severity_name="name")],
             ServiceSeverityOrder(field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "name"}}]}]}',
-            '{"order":"ASC","field":"alias"}',
+            '{"alias": "ASC"}',
             "configuration/services/severities",
             {
                 "id": 10,
@@ -567,7 +567,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             [TimePeriodFilter(time_period_alias="alias")],
             TimePeriodOrder(field="name"),
             '{"$or": [{"$and": [{"alias": {"$lk": "alias"}}]}]}',
-            '{"order":"ASC","field":"name"}',
+            '{"name": "ASC"}',
             "configuration/timeperiods",
             {
                 "id": 5,

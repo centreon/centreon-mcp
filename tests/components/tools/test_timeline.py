@@ -1,4 +1,3 @@
-import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from centreon_mcp.components.tools.timeline import get_host_timeline, get_service_timeline
@@ -8,11 +7,8 @@ MODULE = "centreon_mcp.components.tools.timeline"
 
 
 @patch(f"{MODULE}.TimelineEvent.list_for_host", new_callable=AsyncMock)
-@patch(f"{MODULE}.TimelineFilter.join", new_callable=MagicMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
-async def test_get_host_timeline(
-    logger: MagicMock, join: MagicMock, timeline_list_for_host: AsyncMock
-):
+async def test_get_host_timeline(logger: MagicMock, timeline_list_for_host: AsyncMock):
 
     # Setup args
     host_id = 10
@@ -24,10 +20,6 @@ async def test_get_host_timeline(
     # Mock logger
     logger.info.return_value = None
 
-    # Mock TimelineFilter.join
-    conditions: dict = {}
-    join.return_value = conditions
-
     # Mock TimelineEvent.list_for_host
     events = MagicMock()
     timeline_list_for_host.return_value = events
@@ -37,23 +29,16 @@ async def test_get_host_timeline(
 
     # Assert TimelineEvent.list_for_host called with right args
     timeline_list_for_host.assert_awaited_once_with(
-        host_id,
-        search=json.dumps(conditions),
-        limit=limit,
-        page=page,
-        sort_by=order.model_dump_json(exclude={"model_type"}),
+        host_id, filters=filters, limit=limit, page=page, order=order
     )
 
-    # Asser result
+    # Assert result
     assert result == events
 
 
 @patch(f"{MODULE}.TimelineEvent.list_for_service", new_callable=AsyncMock)
-@patch(f"{MODULE}.TimelineFilter.join", new_callable=MagicMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
-async def test_get_service_timeline(
-    logger: MagicMock, join: MagicMock, timeline_list_for_service: AsyncMock
-):
+async def test_get_service_timeline(logger: MagicMock, timeline_list_for_service: AsyncMock):
 
     # Setup args
     host_id = 10
@@ -66,10 +51,6 @@ async def test_get_service_timeline(
     # Mock logger
     logger.info.return_value = None
 
-    # Mock TimelineFilter.join
-    conditions: dict = {}
-    join.return_value = conditions
-
     # Mock TimelineEvent.list_for_service
     events = MagicMock()
     timeline_list_for_service.return_value = events
@@ -78,15 +59,8 @@ async def test_get_service_timeline(
     result = await get_service_timeline(host_id, service_id, filters, limit, page, order)
 
     # Assert TimelineEvent.list_for_service called with right args
-    (
-        timeline_list_for_service.assert_awaited_once_with(
-            host_id,
-            service_id,
-            search=json.dumps(conditions),
-            limit=limit,
-            page=page,
-            sort_by=order.model_dump_json(exclude={"model_type"}),
-        )
+    timeline_list_for_service.assert_awaited_once_with(
+        host_id, service_id, filters=filters, limit=limit, page=page, order=order
     )
 
     # Assert result

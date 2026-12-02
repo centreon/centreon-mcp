@@ -1,3 +1,4 @@
+import json
 from collections.abc import Sequence
 from enum import IntEnum
 from typing import Any, Literal
@@ -87,7 +88,14 @@ class Link(BaseModel):
 class BaseOrder(BaseModel):
     model_type: str
 
+    field: str
     order: Literal["ASC", "DESC"] = "ASC"
+
+    def sort_by(self) -> str:
+        """
+        Serialize the order into Centreon's `sort_by` query parameter: a field-to-direction map.
+        """
+        return json.dumps({self.field: self.order})
 
     def check(self, model_type: str):
         """

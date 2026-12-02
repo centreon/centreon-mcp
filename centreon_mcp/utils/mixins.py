@@ -162,7 +162,7 @@ class ListMixin[Filter: BaseFilter, Order: BaseOrder](BaseMixin):
         """
         extras = extras or {}
         search = json.dumps(BaseFilter.join(filters))
-        sort_by = order.model_dump_json(exclude={"model_type"}) if order else None
+        sort_by = order.sort_by() if order else None
         params = {"search": search, "limit": limit, "page": page, "sort_by": sort_by, **extras}
         content = await request("GET", cls.endpoint, params=params)
         return Page(

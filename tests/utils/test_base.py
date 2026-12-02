@@ -38,7 +38,7 @@ async def test_base_check(model):
 
     # Setup args
     model_type = "host"
-    instance = model(model_type=model_type)
+    instance = model.model_construct(model_type=model_type)
 
     # Call test method
     result = instance.check(model_type)
@@ -58,7 +58,7 @@ async def test_base_check(model):
 async def test_base_check_mismatch(model, label):
 
     # Setup args
-    instance = model(model_type="host")
+    instance = model.model_construct(model_type="host")
 
     # Call test method and assert error
     with pytest.raises(
@@ -66,6 +66,25 @@ async def test_base_check_mismatch(model, label):
         match=re.escape(f"model_type 'service' does not match {label}.model_type 'host'"),
     ):
         instance.check("service")
+
+
+@pytest.mark.parametrize(
+    "order, expected",
+    [
+        (BaseOrder(model_type="host", field="name"), '{"name": "ASC"}'),
+        (
+            BaseOrder(model_type="resource", field="host.name", order="DESC"),
+            '{"host.name": "DESC"}',
+        ),
+    ],
+)
+async def test_base_order_sort_by(order, expected):
+
+    # Call test method
+    result = order.sort_by()
+
+    # Assert result
+    assert result == expected
 
 
 class Filter(BaseFilter):

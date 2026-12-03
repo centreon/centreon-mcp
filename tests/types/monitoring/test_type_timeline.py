@@ -39,7 +39,8 @@ async def test_timeline_list_for_host(request: AsyncMock):
 
     # Assert results
     assert result == Page(
-        results=[TimelineEventView(**event)], meta=PageMetadata(page=page, limit=limit, total=1)
+        results=[TimelineEventView.model_validate(event)],
+        meta=PageMetadata(page=page, limit=limit, total=1),
     )
 
 

@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin
 
 DESCRIPTION = {
@@ -60,18 +60,24 @@ class ServiceGroupFullParams(ServiceGroupBaseParams):
     name: str = Field(max_length=200, description=DESCRIPTION["name"])
 
 
-class ServiceGroup(
-    BaseModel,
-    CreateMixin[ServiceGroupFullParams],
-    DeleteMixin,
-    ListMixin[ServiceGroupFilter, ServiceGroupOrder],
-):
-    endpoint: ClassVar[str] = "configuration/services/groups"
-    model_type: ClassVar[str] = "service_group"
-
+class ServiceGroupView(BaseView):
     id: int
     name: str
     alias: str | None = None
     geo_coords: str | None = None
     comment: str | None = None
     is_activated: bool
+
+
+class ServiceGroup(
+    CreateMixin[ServiceGroupFullParams],
+    DeleteMixin,
+    ListMixin[ServiceGroupFilter, ServiceGroupOrder, ServiceGroupView],
+):
+    """
+    Client of the Centreon `configuration/services/groups` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/services/groups"
+    model_type: ClassVar[str] = "service_group"
+    view_cls: ClassVar[type[ServiceGroupView]] = ServiceGroupView

@@ -1,9 +1,9 @@
 from datetime import datetime
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, HostState
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView, HostState
 from centreon_mcp.utils.mixins import DeleteMixin, ListMixin, SetMixin
 
 
@@ -48,16 +48,7 @@ class DowntimeParams(BaseParams):
     with_services: bool
 
 
-class Downtime(
-    BaseModel,
-    ListMixin[DowntimeFilter, DowntimeOrder],
-    SetMixin[DowntimeParams],
-    DeleteMixin,
-):
-    endpoint: ClassVar[str] = "monitoring/downtimes"
-    set_endpoint: ClassVar[str] = "monitoring/resources/downtime"
-    model_type: ClassVar[str] = "downtime"
-
+class DowntimeView(BaseView):
     id: int
     author_id: int | None = None
     author_name: str
@@ -75,3 +66,18 @@ class Downtime(
     is_started: bool
     is_fixed: bool
     is_cancelled: bool
+
+
+class Downtime(
+    ListMixin[DowntimeFilter, DowntimeOrder, DowntimeView],
+    SetMixin[DowntimeParams],
+    DeleteMixin,
+):
+    """
+    Client of the Centreon `monitoring/downtimes` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "monitoring/downtimes"
+    set_endpoint: ClassVar[str] = "monitoring/resources/downtime"
+    model_type: ClassVar[str] = "downtime"
+    view_cls: ClassVar[type[DowntimeView]] = DowntimeView

@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView
 from centreon_mcp.utils.mixins import ListMixin
 
 
@@ -20,10 +20,7 @@ class MonitoringServerFilter(BaseFilter):
     monitoring_server_running: bool | None = Field(default=None, serialization_alias="running $eq")
 
 
-class MonitoringServer(BaseModel, ListMixin[MonitoringServerFilter, MonitoringServerOrder]):
-    endpoint: ClassVar[str] = "monitoring/servers"
-    model_type: ClassVar[str] = "monitoring_server"
-
+class MonitoringServerView(BaseView):
     id: int
     name: str
     address: str | None = None
@@ -31,3 +28,15 @@ class MonitoringServer(BaseModel, ListMixin[MonitoringServerFilter, MonitoringSe
     is_running: bool
     last_alive: int | None = None
     version: str | None = None
+
+
+class MonitoringServer(
+    ListMixin[MonitoringServerFilter, MonitoringServerOrder, MonitoringServerView],
+):
+    """
+    Client of the Centreon `monitoring/servers` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "monitoring/servers"
+    model_type: ClassVar[str] = "monitoring_server"
+    view_cls: ClassVar[type[MonitoringServerView]] = MonitoringServerView

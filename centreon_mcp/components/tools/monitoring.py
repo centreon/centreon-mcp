@@ -20,7 +20,12 @@ from centreon_mcp.types.monitoring.mapping import (
     MODELS_MIXIN_LIST,
     MODELS_MIXIN_SET,
 )
-from centreon_mcp.types.monitoring.resource import Resource, ResourceFilter, ResourceOrder
+from centreon_mcp.types.monitoring.resource import (
+    Resource,
+    ResourceFilter,
+    ResourceOrder,
+    ResourceView,
+)
 from centreon_mcp.types.monitoring.status import ResourceStatusCount, ResourceStatusCountFilter
 from centreon_mcp.utils.base import (
     FILTERS_FIELD,
@@ -57,7 +62,7 @@ async def list_monitoring_resources(
     limit: Annotated[int, Field(ge=1)] = 50,
     page: Annotated[int, Field(ge=1)] = 1,
     order: ResourceOrder | None = None,
-) -> Page[Resource]:
+) -> Page[ResourceView]:
     """
     List resources (hosts and services) in real-time monitoring matching the given filters.
     If no filters are provided, ask users to provide at least one filter,

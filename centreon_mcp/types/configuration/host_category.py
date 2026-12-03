@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
 
 DESCRIPTION = {
@@ -47,20 +47,26 @@ class HostCategoryFullParams(HostCategoryBaseParams):
     alias: str = Field(description=DESCRIPTION["alias"])
 
 
-class HostCategory(
-    BaseModel,
-    CreateMixin[HostCategoryFullParams],
-    PutMixin[HostCategoryPartialParams, HostCategoryFullParams],
-    DeleteMixin,
-    ReadMixin,
-    ListMixin[HostCategoryFilter, HostCategoryOrder],
-):
-    endpoint: ClassVar[str] = "configuration/hosts/categories"
-    model_type: ClassVar[str] = "host_category"
-    full_params_cls: ClassVar[type[HostCategoryFullParams]] = HostCategoryFullParams
-
+class HostCategoryView(BaseView):
     id: int
     name: str
     alias: str
     is_activated: bool
     comment: str | None = None
+
+
+class HostCategory(
+    CreateMixin[HostCategoryFullParams],
+    PutMixin[HostCategoryPartialParams, HostCategoryFullParams, HostCategoryView],
+    DeleteMixin,
+    ReadMixin[HostCategoryView],
+    ListMixin[HostCategoryFilter, HostCategoryOrder, HostCategoryView],
+):
+    """
+    Client of the Centreon `configuration/hosts/categories` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/hosts/categories"
+    model_type: ClassVar[str] = "host_category"
+    full_params_cls: ClassVar[type[HostCategoryFullParams]] = HostCategoryFullParams
+    view_cls: ClassVar[type[HostCategoryView]] = HostCategoryView

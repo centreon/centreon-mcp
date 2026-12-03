@@ -11,7 +11,11 @@ class Version(BaseModel):
     fix: str
 
 
-class Platform(BaseModel):
+class Platform:
+    """
+    Client of the Centreon platform endpoints.
+    """
+
     @staticmethod
     async def get_web_version(tenant: Tenant) -> Version:
         """

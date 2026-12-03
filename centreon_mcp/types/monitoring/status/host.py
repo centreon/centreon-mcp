@@ -2,7 +2,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
-from centreon_mcp.types.monitoring.status.base import BaseStatusCount
+from centreon_mcp.types.monitoring.status.base import BaseStatusCountView
 from centreon_mcp.utils.base import BaseFilter
 from centreon_mcp.utils.mixins import CountMixin
 
@@ -18,12 +18,19 @@ class HostStatusCountFilter(BaseFilter):
     )
 
 
-class HostStatusCount(BaseStatusCount, CountMixin[HostStatusCountFilter]):
-    endpoint: ClassVar[str] = "monitoring/hosts/status"
-    model_type: ClassVar[str] = "host"
-
+class HostStatusCountView(BaseStatusCountView):
     total: int
     pending: int
     up: int
     down: int
     unreachable: int
+
+
+class HostStatusCount(CountMixin[HostStatusCountFilter, HostStatusCountView]):
+    """
+    Client of the Centreon `monitoring/hosts/status` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "monitoring/hosts/status"
+    model_type: ClassVar[str] = "host"
+    view_cls: ClassVar[type[HostStatusCountView]] = HostStatusCountView

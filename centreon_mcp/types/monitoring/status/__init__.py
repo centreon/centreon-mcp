@@ -2,10 +2,10 @@ from typing import Annotated
 
 from pydantic import Field
 
-from centreon_mcp.types.monitoring.status.host import HostStatusCount, HostStatusCountFilter
+from centreon_mcp.types.monitoring.status.host import HostStatusCountFilter, HostStatusCountView
 from centreon_mcp.types.monitoring.status.service import (
-    ServiceStatusCount,
     ServiceStatusCountFilter,
+    ServiceStatusCountView,
 )
 
 ResourceStatusCountFilter = Annotated[
@@ -14,4 +14,4 @@ ResourceStatusCountFilter = Annotated[
 ]
 
 
-ResourceStatusCount = HostStatusCount | ServiceStatusCount
+ResourceStatusCount = HostStatusCountView | ServiceStatusCountView

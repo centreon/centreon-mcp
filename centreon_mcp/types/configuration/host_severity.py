@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
 
 DESCRIPTION = {
@@ -56,18 +56,7 @@ class HostSeverityPartialParams(HostSeverityBaseParams):
     is_activated: bool | None = Field(default=None, description=DESCRIPTION["is_activated"])
 
 
-class HostSeverity(
-    BaseModel,
-    CreateMixin[HostSeverityFullParams],
-    PutMixin[HostSeverityPartialParams, HostSeverityFullParams],
-    DeleteMixin,
-    ReadMixin,
-    ListMixin[HostSeverityFilter, HostSeverityOrder],
-):
-    endpoint: ClassVar[str] = "configuration/hosts/severities"
-    model_type: ClassVar[str] = "host_severity"
-    full_params_cls: ClassVar[type[HostSeverityFullParams]] = HostSeverityFullParams
-
+class HostSeverityView(BaseView):
     id: int
     name: str
     alias: str
@@ -75,3 +64,20 @@ class HostSeverity(
     icon_id: int
     comment: str | None = None
     is_activated: bool
+
+
+class HostSeverity(
+    CreateMixin[HostSeverityFullParams],
+    PutMixin[HostSeverityPartialParams, HostSeverityFullParams, HostSeverityView],
+    DeleteMixin,
+    ReadMixin[HostSeverityView],
+    ListMixin[HostSeverityFilter, HostSeverityOrder, HostSeverityView],
+):
+    """
+    Client of the Centreon `configuration/hosts/severities` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/hosts/severities"
+    model_type: ClassVar[str] = "host_severity"
+    full_params_cls: ClassVar[type[HostSeverityFullParams]] = HostSeverityFullParams
+    view_cls: ClassVar[type[HostSeverityView]] = HostSeverityView

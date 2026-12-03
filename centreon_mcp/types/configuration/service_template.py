@@ -1,8 +1,15 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, EnablementStatus, Macro
+from centreon_mcp.utils.base import (
+    BaseFilter,
+    BaseOrder,
+    BaseParams,
+    BaseView,
+    EnablementStatus,
+    Macro,
+)
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
@@ -204,16 +211,7 @@ class ServiceTemplatePartialParams(ServiceTemplateBaseParams):
     )
 
 
-class ServiceTemplate(
-    BaseModel,
-    ListMixin[ServiceTemplateFilter, ServiceTemplateOrder],
-    CreateMixin[ServiceTemplateFullParams],
-    PatchMixin[ServiceTemplatePartialParams],
-    DeleteMixin,
-):
-    endpoint: ClassVar[str] = "configuration/services/templates"
-    model_type: ClassVar[str] = "service_template"
-
+class ServiceTemplateView(BaseView):
     id: int
     name: str
     alias: str
@@ -256,3 +254,18 @@ class ServiceTemplate(
     service_categories: list[int] | None = None
     macros: list[Macro] | None = None
     is_locked: bool
+
+
+class ServiceTemplate(
+    ListMixin[ServiceTemplateFilter, ServiceTemplateOrder, ServiceTemplateView],
+    CreateMixin[ServiceTemplateFullParams],
+    PatchMixin[ServiceTemplatePartialParams],
+    DeleteMixin,
+):
+    """
+    Client of the Centreon `configuration/services/templates` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/services/templates"
+    model_type: ClassVar[str] = "service_template"
+    view_cls: ClassVar[type[ServiceTemplateView]] = ServiceTemplateView

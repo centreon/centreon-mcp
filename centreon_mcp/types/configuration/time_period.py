@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
 
 DESCRIPTION = {
@@ -106,18 +106,7 @@ class TimePeriodPartialParams(TimePeriodBaseParams):
     )
 
 
-class TimePeriod(
-    BaseModel,
-    CreateMixin[TimePeriodFullParams],
-    PutMixin[TimePeriodPartialParams, TimePeriodFullParams],
-    DeleteMixin,
-    ReadMixin,
-    ListMixin[TimePeriodFilter, TimePeriodOrder],
-):
-    endpoint: ClassVar[str] = "configuration/timeperiods"
-    model_type: ClassVar[str] = "time_period"
-    full_params_cls: ClassVar[type[TimePeriodFullParams]] = TimePeriodFullParams
-
+class TimePeriodView(BaseView):
     id: int
     name: str
     alias: str
@@ -132,3 +121,20 @@ class TimePeriod(
         Convert list of Link to list of int to be aligned with params.
         """
         return [template["id"] for template in templates]
+
+
+class TimePeriod(
+    CreateMixin[TimePeriodFullParams],
+    PutMixin[TimePeriodPartialParams, TimePeriodFullParams, TimePeriodView],
+    DeleteMixin,
+    ReadMixin[TimePeriodView],
+    ListMixin[TimePeriodFilter, TimePeriodOrder, TimePeriodView],
+):
+    """
+    Client of the Centreon `configuration/timeperiods` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/timeperiods"
+    model_type: ClassVar[str] = "time_period"
+    full_params_cls: ClassVar[type[TimePeriodFullParams]] = TimePeriodFullParams
+    view_cls: ClassVar[type[TimePeriodView]] = TimePeriodView

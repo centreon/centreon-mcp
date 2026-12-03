@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin
 
 DESCRIPTION = {
@@ -52,16 +52,22 @@ class ServiceCategoryFullParams(ServiceCategoryBaseParams):
     alias: str = Field(description=DESCRIPTION["alias"])
 
 
-class ServiceCategory(
-    BaseModel,
-    CreateMixin[ServiceCategoryFullParams],
-    ListMixin[ServiceCategoryFilter, ServiceCategoryOrder],
-    DeleteMixin,
-):
-    endpoint: ClassVar[str] = "configuration/services/categories"
-    model_type: ClassVar[str] = "service_category"
-
+class ServiceCategoryView(BaseView):
     id: int
     name: str
     alias: str
     is_activated: bool
+
+
+class ServiceCategory(
+    CreateMixin[ServiceCategoryFullParams],
+    ListMixin[ServiceCategoryFilter, ServiceCategoryOrder, ServiceCategoryView],
+    DeleteMixin,
+):
+    """
+    Client of the Centreon `configuration/services/categories` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/services/categories"
+    model_type: ClassVar[str] = "service_category"
+    view_cls: ClassVar[type[ServiceCategoryView]] = ServiceCategoryView

@@ -1,8 +1,15 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, EnablementStatus, Macro
+from centreon_mcp.utils.base import (
+    BaseFilter,
+    BaseOrder,
+    BaseParams,
+    BaseView,
+    EnablementStatus,
+    Macro,
+)
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
@@ -171,16 +178,7 @@ class HostTemplatePartialParams(HostTemplateBaseParams):
     )
 
 
-class HostTemplate(
-    BaseModel,
-    ListMixin[HostTemplateFilter, HostTemplateOrder],
-    CreateMixin[HostTemplateFullParams],
-    PatchMixin[HostTemplatePartialParams],
-    DeleteMixin,
-):
-    endpoint: ClassVar[str] = "configuration/hosts/templates"
-    model_type: ClassVar[str] = "host_template"
-
+class HostTemplateView(BaseView):
     id: int
     name: str
     alias: str
@@ -216,3 +214,18 @@ class HostTemplate(
     action_url: str | None = None
     comment: str | None = None
     is_locked: bool
+
+
+class HostTemplate(
+    ListMixin[HostTemplateFilter, HostTemplateOrder, HostTemplateView],
+    CreateMixin[HostTemplateFullParams],
+    PatchMixin[HostTemplatePartialParams],
+    DeleteMixin,
+):
+    """
+    Client of the Centreon `configuration/hosts/templates` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/hosts/templates"
+    model_type: ClassVar[str] = "host_template"
+    view_cls: ClassVar[type[HostTemplateView]] = HostTemplateView

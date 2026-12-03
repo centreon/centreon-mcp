@@ -1,6 +1,9 @@
 from unittest.mock import AsyncMock, patch
 
-from centreon_mcp.types.monitoring.actions.acknowledgement import Acknowledgement
+from centreon_mcp.types.monitoring.actions.acknowledgement import (
+    Acknowledgement,
+    AcknowledgementView,
+)
 
 MODULE = "centreon_mcp.types.monitoring.actions.acknowledgement"
 
@@ -15,7 +18,7 @@ async def test_acknowledgement_delete_(acknowledgement_get: AsyncMock, request: 
     service_id = 20
 
     # Mock Acknwoledgement.get to return a fake acknowledgement
-    acknowledgement = Acknowledgement(
+    acknowledgement = AcknowledgementView(
         id=model_id,
         host_id=host_id,
         service_id=service_id,

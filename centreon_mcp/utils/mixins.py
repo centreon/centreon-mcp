@@ -2,7 +2,7 @@ import asyncio
 import json
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import Any, ClassVar, Self
+from typing import Any, ClassVar
 
 from pydantic import BaseModel
 
@@ -11,6 +11,7 @@ from centreon_mcp.utils.base import (
     BaseOrder,
     BaseParams,
     BaseResource,
+    BaseView,
     Page,
     PageMetadata,
 )
@@ -38,18 +39,20 @@ class CreateMixin[Params: BaseParams](BaseMixin):
         return True
 
 
-class ReadMixin(BaseMixin):
+class ReadMixin[View: BaseView](BaseMixin):
     """
-    Mixin to add to a Centreon Model a get method via heritage
+    Mixin to add to a Centreon client a get method via heritage
     """
 
+    view_cls: ClassVar[type[View]]
+
     @classmethod
-    async def get(cls: type[Self], model_id: int) -> Self:
+    async def get(cls, model_id: int) -> View:
         """
-        Get a centreon model using the model's endpoint.
+        Get a resource using the client's endpoint, parsed into the client's view_cls.
         """
         content = await request("GET", f"{cls.endpoint}/{model_id}")
-        return cls(**content)
+        return cls.view_cls(**content)
 
 
 class DeleteMixin(BaseMixin):
@@ -88,11 +91,11 @@ class UpdateMixin[PartialParams: BaseParams](BaseMixin, ABC):
     async def update(cls, model_id: int, params: PartialParams) -> bool: ...
 
 
-class PutMixin[PartialParams: BaseParams, FullParams: BaseParams](
-    UpdateMixin[PartialParams], ReadMixin
+class PutMixin[PartialParams: BaseParams, FullParams: BaseParams, View: BaseView](
+    UpdateMixin[PartialParams], ReadMixin[View]
 ):
     """
-    Mixin to add to a Centreon Model a update method via heritage
+    Mixin to add to a Centreon client an update method via heritage
     """
 
     full_params_cls: ClassVar[type[FullParams]]
@@ -114,7 +117,7 @@ class PutMixin[PartialParams: BaseParams, FullParams: BaseParams](
         Return True if successful; otherwise, raise an exception.
         """
         current = await cls.get(model_id)
-        data = current.model_dump(exclude={"id"}, exclude_none=True)  # type: ignore
+        data = current.model_dump(exclude={"id"}, exclude_none=True)
         data |= params.model_dump(exclude_none=True, exclude={"model_type"})
         return await cls.put(model_id, cls.full_params_cls(**data))
 
@@ -143,22 +146,24 @@ class PatchMixin[PartialParams: BaseParams](UpdateMixin[PartialParams]):
         return await cls.patch(model_id, params)
 
 
-class ListMixin[Filter: BaseFilter, Order: BaseOrder](BaseMixin):
+class ListMixin[Filter: BaseFilter, Order: BaseOrder, View: BaseView](BaseMixin):
     """
-    Mixin to add to a Centreon Model a list method via heritage
+    Mixin to add to a Centreon client a list method via heritage
     """
+
+    view_cls: ClassVar[type[View]]
 
     @classmethod
     async def list(
-        cls: type[Self],
+        cls,
         filters: Sequence[Filter] | None = None,
         limit: int | None = None,
         page: int | None = None,
         order: Order | None = None,
         extras: dict[str, Any] | None = None,
-    ) -> Page[Self]:
+    ) -> Page[View]:
         """
-        List resources matching the provided filters, pagination and order using the model's endpoint.
+        List resources matching the provided filters, pagination and order using the client's endpoint.
         """
         extras = extras or {}
         search = json.dumps(BaseFilter.join(filters))
@@ -166,7 +171,7 @@ class ListMixin[Filter: BaseFilter, Order: BaseOrder](BaseMixin):
         params = {"search": search, "limit": limit, "page": page, "sort_by": sort_by, **extras}
         content = await request("GET", cls.endpoint, params=params)
         return Page(
-            results=[cls(**item) for item in content["result"]],
+            results=[cls.view_cls(**item) for item in content["result"]],
             meta=PageMetadata(**content["meta"]),
         )
 
@@ -196,16 +201,18 @@ class SetMixin[
         return True
 
 
-class CountMixin[Filter: BaseFilter](BaseMixin):
+class CountMixin[Filter: BaseFilter, View: BaseView](BaseMixin):
     """
-    Mixin to add to a Centreon Model a count method via heritage
+    Mixin to add to a Centreon client a count method via heritage
     """
 
+    view_cls: ClassVar[type[View]]
+
     @classmethod
-    async def count(cls: type[Self], filters: Sequence[Filter] | None = None) -> Self:
+    async def count(cls, filters: Sequence[Filter] | None = None) -> View:
         """
-        Count resources by status matching the provided filters using the model's endpoint.
+        Count resources by status matching the provided filters using the client's endpoint.
         """
         params = {"search": json.dumps(BaseFilter.join(filters))}
         content = await request("GET", cls.endpoint, params=params)
-        return cls(**content)
+        return cls.view_cls(**content)

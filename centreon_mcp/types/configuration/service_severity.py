@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
 
 DESCRIPTION = {
@@ -53,21 +53,27 @@ class ServiceSeverityPartialParams(ServiceSeverityBaseParams):
     icon_id: int | None = Field(default=None, description=DESCRIPTION["icon_id"])
 
 
-class ServiceSeverity(
-    BaseModel,
-    CreateMixin[ServiceSeverityFullParams],
-    PutMixin[ServiceSeverityPartialParams, ServiceSeverityFullParams],
-    DeleteMixin,
-    ReadMixin,
-    ListMixin[ServiceSeverityFilter, ServiceSeverityOrder],
-):
-    endpoint: ClassVar[str] = "configuration/services/severities"
-    model_type: ClassVar[str] = "service_severity"
-    full_params_cls: ClassVar[type[ServiceSeverityFullParams]] = ServiceSeverityFullParams
-
+class ServiceSeverityView(BaseView):
     id: int
     name: str
     alias: str
     level: int = Field(ge=1, le=127)
     icon_id: int
     is_activated: bool
+
+
+class ServiceSeverity(
+    CreateMixin[ServiceSeverityFullParams],
+    PutMixin[ServiceSeverityPartialParams, ServiceSeverityFullParams, ServiceSeverityView],
+    DeleteMixin,
+    ReadMixin[ServiceSeverityView],
+    ListMixin[ServiceSeverityFilter, ServiceSeverityOrder, ServiceSeverityView],
+):
+    """
+    Client of the Centreon `configuration/services/severities` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/services/severities"
+    model_type: ClassVar[str] = "service_severity"
+    full_params_cls: ClassVar[type[ServiceSeverityFullParams]] = ServiceSeverityFullParams
+    view_cls: ClassVar[type[ServiceSeverityView]] = ServiceSeverityView

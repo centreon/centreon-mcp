@@ -2,16 +2,16 @@ from typing import Annotated
 
 from pydantic import Field
 
-from centreon_mcp.types.monitoring.host_group import HostGroup, HostGroupFilter, HostGroupOrder
+from centreon_mcp.types.monitoring.host_group import HostGroupFilter, HostGroupOrder, HostGroupView
 from centreon_mcp.types.monitoring.monitoring_server import (
-    MonitoringServer,
     MonitoringServerFilter,
     MonitoringServerOrder,
+    MonitoringServerView,
 )
 from centreon_mcp.types.monitoring.servicegroup import (
-    ServiceGroup,
     ServiceGroupFilter,
     ServiceGroupOrder,
+    ServiceGroupView,
 )
 
 MonitoringFilter = Annotated[
@@ -26,4 +26,4 @@ MonitoringOrder = Annotated[
 ]
 
 
-Monitoring = HostGroup | ServiceGroup | MonitoringServer
+Monitoring = HostGroupView | ServiceGroupView | MonitoringServerView

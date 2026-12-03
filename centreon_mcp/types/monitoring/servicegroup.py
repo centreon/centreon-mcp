@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, HostState
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView, HostState
 from centreon_mcp.utils.mixins import ListMixin
 
 
@@ -39,9 +39,16 @@ class ServiceGroupFilter(BaseFilter):
     host_group_name: str | None = Field(default=None, serialization_alias="host_group.name $lk")
 
 
-class ServiceGroup(BaseModel, ListMixin[ServiceGroupFilter, ServiceGroupOrder]):
-    endpoint: ClassVar[str] = "monitoring/servicegroups"
-    model_type: ClassVar[str] = "service_group"
-
+class ServiceGroupView(BaseView):
     id: int
     name: str
+
+
+class ServiceGroup(ListMixin[ServiceGroupFilter, ServiceGroupOrder, ServiceGroupView]):
+    """
+    Client of the Centreon `monitoring/servicegroups` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "monitoring/servicegroups"
+    model_type: ClassVar[str] = "service_group"
+    view_cls: ClassVar[type[ServiceGroupView]] = ServiceGroupView

@@ -70,4 +70,8 @@ class ServiceCategory(
 
     endpoint: ClassVar[str] = "configuration/services/categories"
     model_type: ClassVar[str] = "service_category"
+
     view_cls: ClassVar[type[ServiceCategoryView]] = ServiceCategoryView
+    order_cls: ClassVar[type[ServiceCategoryOrder]] = ServiceCategoryOrder
+    filter_cls: ClassVar[type[ServiceCategoryFilter]] = ServiceCategoryFilter
+    full_params_cls: ClassVar[type[ServiceCategoryFullParams]] = ServiceCategoryFullParams

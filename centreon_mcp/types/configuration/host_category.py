@@ -68,5 +68,9 @@ class HostCategory(
 
     endpoint: ClassVar[str] = "configuration/hosts/categories"
     model_type: ClassVar[str] = "host_category"
-    full_params_cls: ClassVar[type[HostCategoryFullParams]] = HostCategoryFullParams
+
     view_cls: ClassVar[type[HostCategoryView]] = HostCategoryView
+    order_cls: ClassVar[type[HostCategoryOrder]] = HostCategoryOrder
+    filter_cls: ClassVar[type[HostCategoryFilter]] = HostCategoryFilter
+    full_params_cls: ClassVar[type[HostCategoryFullParams]] = HostCategoryFullParams
+    partial_params_cls: ClassVar[type[HostCategoryPartialParams]] = HostCategoryPartialParams

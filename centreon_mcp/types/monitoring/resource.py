@@ -111,4 +111,7 @@ class Resource(ListMixin[ResourceFilter, ResourceOrder, ResourceView]):
     """
 
     endpoint: ClassVar[str] = "monitoring/resources"
+
     view_cls: ClassVar[type[ResourceView]] = ResourceView
+    order_cls: ClassVar[type[ResourceOrder]] = ResourceOrder
+    filter_cls: ClassVar[type[ResourceFilter]] = ResourceFilter

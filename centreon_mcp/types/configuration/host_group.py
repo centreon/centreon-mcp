@@ -84,5 +84,9 @@ class HostGroup(
 
     endpoint: ClassVar[str] = "configuration/hosts/groups"
     model_type: ClassVar[str] = "host_group"
-    full_params_cls: ClassVar[type[HostGroupFullParams]] = HostGroupFullParams
+
     view_cls: ClassVar[type[HostGroupView]] = HostGroupView
+    order_cls: ClassVar[type[HostGroupOrder]] = HostGroupOrder
+    filter_cls: ClassVar[type[HostGroupFilter]] = HostGroupFilter
+    full_params_cls: ClassVar[type[HostGroupFullParams]] = HostGroupFullParams
+    partial_params_cls: ClassVar[type[HostGroupPartialParams]] = HostGroupPartialParams

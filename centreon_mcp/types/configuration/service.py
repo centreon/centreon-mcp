@@ -248,4 +248,9 @@ class Service(
 
     endpoint: ClassVar[str] = "configuration/services"
     model_type: ClassVar[str] = "service"
+
     view_cls: ClassVar[type[ServiceView]] = ServiceView
+    order_cls: ClassVar[type[ServiceOrder]] = ServiceOrder
+    filter_cls: ClassVar[type[ServiceFilter]] = ServiceFilter
+    full_params_cls: ClassVar[type[ServiceFullParams]] = ServiceFullParams
+    partial_params_cls: ClassVar[type[ServicePartialParams]] = ServicePartialParams

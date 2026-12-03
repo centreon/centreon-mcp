@@ -136,5 +136,9 @@ class TimePeriod(
 
     endpoint: ClassVar[str] = "configuration/timeperiods"
     model_type: ClassVar[str] = "time_period"
-    full_params_cls: ClassVar[type[TimePeriodFullParams]] = TimePeriodFullParams
+
     view_cls: ClassVar[type[TimePeriodView]] = TimePeriodView
+    order_cls: ClassVar[type[TimePeriodOrder]] = TimePeriodOrder
+    filter_cls: ClassVar[type[TimePeriodFilter]] = TimePeriodFilter
+    full_params_cls: ClassVar[type[TimePeriodFullParams]] = TimePeriodFullParams
+    partial_params_cls: ClassVar[type[TimePeriodPartialParams]] = TimePeriodPartialParams

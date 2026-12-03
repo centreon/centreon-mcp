@@ -268,4 +268,9 @@ class ServiceTemplate(
 
     endpoint: ClassVar[str] = "configuration/services/templates"
     model_type: ClassVar[str] = "service_template"
+
     view_cls: ClassVar[type[ServiceTemplateView]] = ServiceTemplateView
+    order_cls: ClassVar[type[ServiceTemplateOrder]] = ServiceTemplateOrder
+    filter_cls: ClassVar[type[ServiceTemplateFilter]] = ServiceTemplateFilter
+    full_params_cls: ClassVar[type[ServiceTemplateFullParams]] = ServiceTemplateFullParams
+    partial_params_cls: ClassVar[type[ServiceTemplatePartialParams]] = ServiceTemplatePartialParams

@@ -67,7 +67,11 @@ class Acknowledgement(
     endpoint: ClassVar[str] = "monitoring/acknowledgements"
     set_endpoint: ClassVar[str] = "monitoring/resources/acknowledge"
     model_type: ClassVar[str] = "acknowledgement"
+
     view_cls: ClassVar[type[AcknowledgementView]] = AcknowledgementView
+    order_cls: ClassVar[type[AcknowledgementOrder]] = AcknowledgementOrder
+    filter_cls: ClassVar[type[AcknowledgementFilter]] = AcknowledgementFilter
+    params_cls: ClassVar[type[AcknowledgementParams]] = AcknowledgementParams
 
     @classmethod
     async def _delete(cls, model_id: int) -> bool:

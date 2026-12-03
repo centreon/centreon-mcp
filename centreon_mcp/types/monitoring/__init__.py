@@ -1,29 +1,30 @@
-from typing import Annotated
+from typing import TYPE_CHECKING, Literal
 
-from pydantic import Field
+from centreon_mcp.types.monitoring.host_group import HostGroup
+from centreon_mcp.types.monitoring.monitoring_server import MonitoringServer
+from centreon_mcp.types.monitoring.servicegroup import ServiceGroup
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView, union
+from centreon_mcp.utils.mixins import ListMixin, dispatch
 
-from centreon_mcp.types.monitoring.host_group import HostGroupFilter, HostGroupOrder, HostGroupView
-from centreon_mcp.types.monitoring.monitoring_server import (
-    MonitoringServerFilter,
-    MonitoringServerOrder,
-    MonitoringServerView,
-)
-from centreon_mcp.types.monitoring.servicegroup import (
-    ServiceGroupFilter,
-    ServiceGroupOrder,
-    ServiceGroupView,
+# The tools expose their model_type enums in this order: append new clients to keep it
+MODELS = dispatch(
+    [HostGroup, ServiceGroup, MonitoringServer],
+    [ListMixin],
 )
 
-MonitoringFilter = Annotated[
-    HostGroupFilter | ServiceGroupFilter | MonitoringServerFilter,
-    Field(discriminator="model_type"),
-]
+MODELS_MIXIN_LIST: dict[str, type[ListMixin]] = {
+    model.model_type: model for model in MODELS[ListMixin]
+}
 
-
-MonitoringOrder = Annotated[
-    HostGroupOrder | ServiceGroupOrder | MonitoringServerOrder,
-    Field(discriminator="model_type"),
-]
-
-
-Monitoring = HostGroupView | ServiceGroupView | MonitoringServerView
+if TYPE_CHECKING:
+    MonitoringListModelType = str
+    MonitoringFilter = BaseFilter
+    MonitoringOrder = BaseOrder
+    Monitoring = BaseView
+else:
+    MonitoringListModelType = Literal[tuple(MODELS_MIXIN_LIST)]
+    MonitoringFilter = union(model.filter_cls for model in MODELS_MIXIN_LIST.values())
+    MonitoringOrder = union(model.order_cls for model in MODELS_MIXIN_LIST.values())
+    Monitoring = union(
+        (model.view_cls for model in MODELS_MIXIN_LIST.values()), discriminated=False
+    )

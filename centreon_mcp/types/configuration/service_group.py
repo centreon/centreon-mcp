@@ -80,4 +80,8 @@ class ServiceGroup(
 
     endpoint: ClassVar[str] = "configuration/services/groups"
     model_type: ClassVar[str] = "service_group"
+
     view_cls: ClassVar[type[ServiceGroupView]] = ServiceGroupView
+    order_cls: ClassVar[type[ServiceGroupOrder]] = ServiceGroupOrder
+    filter_cls: ClassVar[type[ServiceGroupFilter]] = ServiceGroupFilter
+    full_params_cls: ClassVar[type[ServiceGroupFullParams]] = ServiceGroupFullParams

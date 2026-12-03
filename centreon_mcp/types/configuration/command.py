@@ -99,4 +99,8 @@ class Command(
 
     endpoint: ClassVar[str] = "configuration/commands"
     model_type: ClassVar[str] = "command"
+
     view_cls: ClassVar[type[CommandView]] = CommandView
+    order_cls: ClassVar[type[CommandOrder]] = CommandOrder
+    filter_cls: ClassVar[type[CommandFilter]] = CommandFilter
+    full_params_cls: ClassVar[type[CommandParams]] = CommandParams

@@ -45,4 +45,6 @@ class ServiceStatusCount(CountMixin[ServiceStatusCountFilter, ServiceStatusCount
 
     endpoint: ClassVar[str] = "monitoring/services/status"
     model_type: ClassVar[str] = "service"
+
     view_cls: ClassVar[type[ServiceStatusCountView]] = ServiceStatusCountView
+    filter_cls: ClassVar[type[ServiceStatusCountFilter]] = ServiceStatusCountFilter

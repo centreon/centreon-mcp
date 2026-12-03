@@ -207,4 +207,9 @@ class Host(
 
     endpoint: ClassVar[str] = "configuration/hosts"
     model_type: ClassVar[str] = "host"
+
     view_cls: ClassVar[type[HostView]] = HostView
+    order_cls: ClassVar[type[HostOrder]] = HostOrder
+    filter_cls: ClassVar[type[HostFilter]] = HostFilter
+    full_params_cls: ClassVar[type[HostFullParams]] = HostFullParams
+    partial_params_cls: ClassVar[type[HostPartialParams]] = HostPartialParams

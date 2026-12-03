@@ -228,4 +228,9 @@ class HostTemplate(
 
     endpoint: ClassVar[str] = "configuration/hosts/templates"
     model_type: ClassVar[str] = "host_template"
+
     view_cls: ClassVar[type[HostTemplateView]] = HostTemplateView
+    order_cls: ClassVar[type[HostTemplateOrder]] = HostTemplateOrder
+    filter_cls: ClassVar[type[HostTemplateFilter]] = HostTemplateFilter
+    full_params_cls: ClassVar[type[HostTemplateFullParams]] = HostTemplateFullParams
+    partial_params_cls: ClassVar[type[HostTemplatePartialParams]] = HostTemplatePartialParams

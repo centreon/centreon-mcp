@@ -75,5 +75,9 @@ class ServiceSeverity(
 
     endpoint: ClassVar[str] = "configuration/services/severities"
     model_type: ClassVar[str] = "service_severity"
-    full_params_cls: ClassVar[type[ServiceSeverityFullParams]] = ServiceSeverityFullParams
+
     view_cls: ClassVar[type[ServiceSeverityView]] = ServiceSeverityView
+    order_cls: ClassVar[type[ServiceSeverityOrder]] = ServiceSeverityOrder
+    filter_cls: ClassVar[type[ServiceSeverityFilter]] = ServiceSeverityFilter
+    full_params_cls: ClassVar[type[ServiceSeverityFullParams]] = ServiceSeverityFullParams
+    partial_params_cls: ClassVar[type[ServiceSeverityPartialParams]] = ServiceSeverityPartialParams

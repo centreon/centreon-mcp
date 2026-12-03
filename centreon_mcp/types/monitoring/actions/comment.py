@@ -24,6 +24,8 @@ class Comment(SetMixin[CommentParams]):
     set_endpoint: ClassVar[str] = "monitoring/resources/comments"
     model_type: ClassVar[str] = "comment"
 
+    params_cls: ClassVar[type[CommentParams]] = CommentParams
+
     @classmethod
     async def set(cls, params: CommentParams, resources: list[BaseResource]) -> bool:
         """

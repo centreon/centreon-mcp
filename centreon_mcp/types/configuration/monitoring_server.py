@@ -57,7 +57,10 @@ class MonitoringServer(
 
     endpoint: ClassVar[str] = "configuration/monitoring-servers"
     model_type: ClassVar[str] = "monitoring_server"
+
     view_cls: ClassVar[type[MonitoringServerView]] = MonitoringServerView
+    order_cls: ClassVar[type[MonitoringServerOrder]] = MonitoringServerOrder
+    filter_cls: ClassVar[type[MonitoringServerFilter]] = MonitoringServerFilter
 
     @classmethod
     async def manage(

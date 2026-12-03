@@ -8,17 +8,19 @@ from pydantic import Field
 from centreon_mcp import logger
 from centreon_mcp.auth import Role, require_roles
 from centreon_mcp.types.configuration import (
-    Configuration,
-    ConfigurationFilter,
-    ConfigurationFullParams,
-    ConfigurationOrder,
-    ConfigurationPartialParams,
-)
-from centreon_mcp.types.configuration.mapping import (
     MODELS_MIXIN_CREATE,
     MODELS_MIXIN_DELETE,
     MODELS_MIXIN_LIST,
     MODELS_MIXIN_UPDATE,
+    Configuration,
+    ConfigurationCreateModelType,
+    ConfigurationDeleteModelType,
+    ConfigurationFilter,
+    ConfigurationFullParams,
+    ConfigurationListModelType,
+    ConfigurationOrder,
+    ConfigurationPartialParams,
+    ConfigurationUpdateModelType,
 )
 from centreon_mcp.types.configuration.monitoring_server import MonitoringServer
 from centreon_mcp.utils.base import FILTERS_FIELD, Page
@@ -37,21 +39,7 @@ configuration = FastMCP()
     auth=require_roles(Role.READER),
 )
 async def list_configurations(
-    model_type: Literal[
-        "command",
-        "host",
-        "host_category",
-        "host_group",
-        "host_severity",
-        "host_template",
-        "monitoring_server",
-        "service",
-        "service_category",
-        "service_group",
-        "service_severity",
-        "service_template",
-        "time_period",
-    ],
+    model_type: ConfigurationListModelType,
     filters: Annotated[Sequence[ConfigurationFilter] | None, FILTERS_FIELD] = None,
     limit: Annotated[int, Field(ge=1)] = 50,
     page: Annotated[int, Field(ge=1)] = 1,
@@ -96,20 +84,7 @@ async def list_configurations(
     auth=require_roles(Role.EDITOR),
 )
 async def create_configuration(
-    model_type: Literal[
-        "command",
-        "host",
-        "host_category",
-        "host_group",
-        "host_severity",
-        "host_template",
-        "service",
-        "service_category",
-        "service_group",
-        "service_severity",
-        "service_template",
-        "time_period",
-    ],
+    model_type: ConfigurationCreateModelType,
     params: ConfigurationFullParams,
 ) -> bool:
     """
@@ -141,17 +116,7 @@ async def create_configuration(
     auth=require_roles(Role.EDITOR),
 )
 async def update_configuration(
-    model_type: Literal[
-        "host",
-        "host_category",
-        "host_group",
-        "host_severity",
-        "host_template",
-        "service",
-        "service_severity",
-        "service_template",
-        "time_period",
-    ],
+    model_type: ConfigurationUpdateModelType,
     model_id: int,
     params: ConfigurationPartialParams,
 ) -> bool:
@@ -183,19 +148,7 @@ async def update_configuration(
     auth=require_roles(Role.ADMIN),
 )
 async def delete_configurations(
-    model_type: Literal[
-        "host",
-        "host_category",
-        "host_group",
-        "host_severity",
-        "host_template",
-        "service",
-        "service_category",
-        "service_group",
-        "service_severity",
-        "service_template",
-        "time_period",
-    ],
+    model_type: ConfigurationDeleteModelType,
     model_ids: list[int],
 ) -> dict[int, bool | BaseException]:
     """

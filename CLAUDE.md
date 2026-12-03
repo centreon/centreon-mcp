@@ -52,12 +52,19 @@ Three layers, and almost every change touches them in this order:
    A client gets an operation by inheriting the mixin, parameterised with its own types; the mixins
    returning data (`ReadMixin[V]`, `ListMixin[F, O, V]`, `CountMixin[F, V]`, `PutMixin[P, F, V]`) are
    generic over the view (bound to `BaseView`) and build it from the client's `view_cls` class var.
-   Endpoints come from the client's `endpoint`/`set_endpoint` class vars. Clients without a mixin
+   Endpoints come from the client's `endpoint`/`set_endpoint` class vars. The mixins also declare
+   the companion class vars the unions are built from: `filter_cls`/`order_cls` (`ListMixin`),
+   `filter_cls` (`CountMixin`), `full_params_cls` (`CreateMixin`, and `PutMixin` for the PUT it
+   sends: one class var serves both), `params_cls` (`SetMixin`) and `partial_params_cls`
+   (`UpdateMixin`). `dispatch(models, mixins)` lists, for each mixin, the models inheriting it,
+   directly or not. Clients without a mixin
    (`Metric`, `TimelineEvent`, `Platform`) follow the same client/view split.
 3. **`centreon_mcp/components/`** — the MCP components, split by kind into two `FastMCP` sub-apps
    listed in `components/__init__.py` and mounted by `__main__.py`:
    - `components/tools/` — the MCP tools. `tools/__init__.py` builds the `tools` app and mounts one
      `FastMCP` sub-app per domain module (`configuration`, `monitoring`, `timeline`, `metric`).
+     `monitoring` is a package: its `__init__.py` holds the resource/entity/status tools and mounts
+     `monitoring/actions.py` (list, set and cancel monitoring actions).
      Every tool declares `auth=require_roles(Role.<LEVEL>)` — a convention nothing enforces, and a
      tool without it is open to every caller.
    - `components/prompts/` — the MCP prompts. `prompts/__init__.py` builds the `prompts` app and
@@ -112,16 +119,38 @@ absolute URL.
 ### The discriminated-union tool pattern
 
 Tools are deliberately few and wide rather than one-per-entity. `list_configurations`,
-`create_configuration`, `set_monitoring_actions`, etc. take a `model_type: Literal[...]` plus a
+`create_configuration`, `set_monitoring_actions`, etc. take a `model_type` literal plus a
 `filters`/`params`/`order` argument typed as an `Annotated[A | B | C, Field(discriminator="model_type")]`
-union (assembled in `types/configuration/__init__.py` and `types/monitoring/__init__.py`).
+union.
+
+None of this typing is written by hand: the clients are the single source of truth. Each `types/`
+package `__init__.py` backing a discriminated-union tool (`configuration`, `monitoring`,
+`monitoring/actions`, `monitoring/status`) lists its models once, in its
+`MODELS = dispatch([<models>], [<mixins>])` call, then derives in the same module:
+
+- the `MODELS_MIXIN_{LIST,CREATE,UPDATE,DELETE,SET,COUNT}` dicts, keyed by `model_type` from the
+  `dispatch` result for their mixin (`MODELS[ListMixin]`, …) — how a tool resolves the client
+  class to call;
+- the unions (`ConfigurationFilter`, `MonitoringActionParams`, …) from the clients' companion class
+  vars, with `utils.base.union()`, and the output unions (`Configuration`, `Monitoring`, …) from
+  their `view_cls`;
+- the tools' `model_type` literals (`ConfigurationListModelType`, …) as `Literal[tuple(mapping)]`.
+
+The models order given to `dispatch` is the order of the `model_type` enums MCP clients see:
+alphabetical for `configuration`, append-only elsewhere so existing enums keep their order.
+`tests/types/test_registries.py` checks that `model_type` is unique in each `MODELS`, and every
+client's companion class vars against its mixin type arguments and `model_type`. mypy cannot
+follow unions built at runtime: each module declares a `TYPE_CHECKING` fallback to the base class
+(`BaseFilter`, `BaseParams`, …) and `str` for the literals. `tests/components/tools/test_schemas.py`
+snapshots every tool schema (`oneOf`/`anyOf` order ignored); regenerate `snapshots/tools.json` with
+`UPDATE_TOOL_SCHEMAS=1` when the tool surface changes on purpose.
 
 Two consequences to respect:
 
-- `model_type` is duplicated: it discriminates the union **and** keys the
-  `MODELS_MIXIN_{LIST,CREATE,UPDATE,DELETE,SET,COUNT}` dicts in the `mapping.py` modules, which is
-  how a tool resolves the client class to call. The unions (`Configuration`, `Monitoring`, …)
-  hold the views; the mappings hold the clients.
+- `model_type` is duplicated: the client's `model_type` class var keys the `MODELS_MIXIN_*` dicts
+  and the tool literals, while each companion's `model_type` field discriminates the union. They
+  must stay identical (`tests/types/test_registries.py` checks it). The unions hold the views and
+  payloads; the `MODELS_MIXIN_*` dicts hold the clients.
 - Because Pydantic only validates that the payload is *one of* the union members, the tool must
   cross-check it against the selected `model_type`. Every tool calls `.check(model_type)` on its
   params/filters/order (`BaseParams.check` and friends in `utils/base.py`) before dispatching. Skip
@@ -151,17 +180,23 @@ reference:
    docs, then `<Entity>Order`, `<Entity>Filter`, `<Entity>BaseParams` →
    `<Entity>PartialParams`/`<Entity>FullParams`, the `<Entity>View` data model (`BaseView`, fields
    only, no docstring: it would become the output schema description), and the `<Entity>` client
-   composing its mixins with `endpoint`, `model_type`, `full_params_cls` and `view_cls` class vars.
-   Action-only clients (`Check`, `Comment`) have no view.
-2. Export the view and its `Filter`/`Order`/`Params` from the package `__init__.py` and add them to
-   the relevant `Configuration*`/`Monitoring*` unions. The client is not exported there:
-   `mapping.py` and the tools import it from its module.
-3. Register the client in the applicable `MODELS_MIXIN_*` lists in `mapping.py`.
-4. Add the `model_type` literal to each tool in `components/tools/` that should accept it — the `Literal`
-   lists differ per tool (e.g. `monitoring_server` is listable but not creatable). A brand-new tool
-   must also declare `auth=require_roles(Role.<LEVEL>)` following the role convention above.
-5. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/test_*.py` and the tool tests
-   in `tests/components/tools/`; update `TOOLS.md` (or `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.
+   composing its mixins with `endpoint`, `model_type`, `view_cls` and the companion class vars its
+   mixins declare (`filter_cls`, `order_cls`, `full_params_cls`, `partial_params_cls`, or
+   `params_cls` for `SetMixin`). Lay them out in three blank-line-separated groups: `endpoint`
+   (and `set_endpoint`), then `model_type`, then the companions in the order `view_cls`,
+   `order_cls`, `filter_cls`, `full_params_cls` (or `params_cls`), `partial_params_cls`. A missing
+   companion raises `AttributeError` when the package is imported, since its unions are built at
+   import time. Action-only clients (`Check`, `Comment`) have no view.
+2. Add the client to the models list of the package `__init__.py`'s `MODELS = dispatch(...)` call:
+   in alphabetical order for `configuration`, appended elsewhere so existing enum order does not
+   change. The mappings, unions and tool literals follow from its mixins: `monitoring_server`, for
+   instance, is listable but not creatable because it only inherits `ListMixin`.
+3. Update the tools' docstrings listing the entities. A brand-new tool must also declare
+   `auth=require_roles(Role.<LEVEL>)` following the role convention above.
+4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/test_*.py` and the tool tests
+   in `tests/components/tools/`, regenerate the tool schema snapshot (`UPDATE_TOOL_SCHEMAS=1 uv run
+   pytest tests/components/tools/test_schemas.py`) and review its diff; update `TOOLS.md` (or
+   `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.
 
 `DESCRIPTION` dict entries are the descriptions the LLM client sees — they are the tool's real
 documentation, so write them for a model that has never seen Centreon (see `time_period.py` for

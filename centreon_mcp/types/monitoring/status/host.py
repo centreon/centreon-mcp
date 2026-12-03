@@ -33,4 +33,6 @@ class HostStatusCount(CountMixin[HostStatusCountFilter, HostStatusCountView]):
 
     endpoint: ClassVar[str] = "monitoring/hosts/status"
     model_type: ClassVar[str] = "host"
+
     view_cls: ClassVar[type[HostStatusCountView]] = HostStatusCountView
+    filter_cls: ClassVar[type[HostStatusCountFilter]] = HostStatusCountFilter

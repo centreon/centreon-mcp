@@ -1,7 +1,7 @@
 import json
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from enum import IntEnum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -222,3 +222,16 @@ class Page[T](BaseModel):
             "call the tool again with page set to meta.page + 1 to get them."
         )
     )
+
+
+def union(members: Iterable[type[BaseModel]], discriminated: bool = True) -> Any:
+    """
+    Build at runtime the union of the given models, discriminated on `model_type` unless told
+    otherwise (views carry no `model_type`). `members` must not be empty. Type checkers cannot
+    follow a union built at runtime: modules using it declare a `TYPE_CHECKING` fallback to the
+    matching base class.
+    """
+    members_union: Any = Union[tuple(members)]  # noqa: UP007 - Union[] takes a runtime tuple
+    if not discriminated:
+        return members_union
+    return Annotated[members_union, Field(discriminator="model_type")]

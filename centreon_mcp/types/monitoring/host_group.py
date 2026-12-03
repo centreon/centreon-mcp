@@ -37,4 +37,7 @@ class HostGroup(ListMixin[HostGroupFilter, HostGroupOrder, HostGroupView]):
 
     endpoint: ClassVar[str] = "monitoring/hostgroups"
     model_type: ClassVar[str] = "host_group"
+
     view_cls: ClassVar[type[HostGroupView]] = HostGroupView
+    order_cls: ClassVar[type[HostGroupOrder]] = HostGroupOrder
+    filter_cls: ClassVar[type[HostGroupFilter]] = HostGroupFilter

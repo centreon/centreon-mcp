@@ -1,24 +1,19 @@
 import json
 from collections.abc import Sequence
-from typing import Annotated, Literal, cast
+from typing import Annotated, cast
 
 from fastmcp import FastMCP
 from pydantic import Field
 
 from centreon_mcp import logger
 from centreon_mcp.auth import Role, require_roles
-from centreon_mcp.types.monitoring import Monitoring, MonitoringFilter, MonitoringOrder
-from centreon_mcp.types.monitoring.actions import (
-    MonitoringAction,
-    MonitoringActionFilter,
-    MonitoringActionOrder,
-    MonitoringActionParams,
-)
-from centreon_mcp.types.monitoring.mapping import (
-    MODELS_MIXIN_COUNT,
-    MODELS_MIXIN_DELETE,
+from centreon_mcp.components.tools.monitoring.actions import actions
+from centreon_mcp.types.monitoring import (
     MODELS_MIXIN_LIST,
-    MODELS_MIXIN_SET,
+    Monitoring,
+    MonitoringFilter,
+    MonitoringListModelType,
+    MonitoringOrder,
 )
 from centreon_mcp.types.monitoring.resource import (
     Resource,
@@ -26,10 +21,14 @@ from centreon_mcp.types.monitoring.resource import (
     ResourceOrder,
     ResourceView,
 )
-from centreon_mcp.types.monitoring.status import ResourceStatusCount, ResourceStatusCountFilter
+from centreon_mcp.types.monitoring.status import (
+    MODELS_MIXIN_COUNT,
+    ResourceStatusCount,
+    ResourceStatusCountFilter,
+    ResourceStatusCountModelType,
+)
 from centreon_mcp.utils.base import (
     FILTERS_FIELD,
-    BaseResource,
     Page,
     ResourceStatus,
     ResourceType,
@@ -37,6 +36,7 @@ from centreon_mcp.utils.base import (
 )
 
 monitoring = FastMCP()
+monitoring.mount(actions)
 
 
 @monitoring.tool(
@@ -94,11 +94,7 @@ async def list_monitoring_resources(
     auth=require_roles(Role.READER),
 )
 async def list_monitoring_entities(
-    model_type: Literal[
-        "host_group",
-        "service_group",
-        "monitoring_server",
-    ],
+    model_type: MonitoringListModelType,
     filters: Annotated[Sequence[MonitoringFilter] | None, FILTERS_FIELD] = None,
     limit: Annotated[int, Field(ge=1)] = 50,
     page: Annotated[int, Field(ge=1)] = 1,
@@ -129,100 +125,6 @@ async def list_monitoring_entities(
 
 @monitoring.tool(
     annotations={
-        "title": "List monitoring actions",
-        "readOnlyHint": True,
-        "destructiveHint": False,
-        "idempotentHint": False,
-        "openWorldHint": True,
-    },
-    auth=require_roles(Role.READER),
-)
-async def list_monitoring_actions(
-    model_type: Literal["acknowledgement", "downtime"],
-    filters: Annotated[Sequence[MonitoringActionFilter] | None, FILTERS_FIELD] = None,
-    limit: Annotated[int, Field(ge=1)] = 50,
-    page: Annotated[int, Field(ge=1)] = 1,
-    order: MonitoringActionOrder | None = None,
-) -> Page[MonitoringAction]:
-    """
-    List real-time monitoring actions matching the given filters.
-    The action kind is selected via model_type:
-        - Acknowledgements
-        - Downtimes
-    If no filters are provided, ask users to provide at least one filter,
-    unless retrieving all entities is explicitly intended.
-    """
-    logger.info("Executing tool list_monitoring_actions")
-
-    # Check compatibility between model and order types
-    if order is not None:
-        order.check(model_type)
-
-    # Check compatibility between model and filters types
-    if filters is not None:
-        [f.check(model_type) for f in filters]
-
-    result = await MODELS_MIXIN_LIST[model_type].list(filters, limit, page, order)
-    return cast(Page[MonitoringAction], result)
-
-
-@monitoring.tool(
-    annotations={
-        "title": "Set monitoring actions",
-        "readOnlyHint": False,
-        "destructiveHint": False,
-        "idempotentHint": False,
-        "openWorldHint": True,
-    },
-    auth=require_roles(Role.EDITOR),
-)
-async def set_monitoring_actions(
-    model_type: Literal["acknowledgement", "downtime", "comment", "check"],
-    params: MonitoringActionParams,
-    resources: list[BaseResource],
-) -> bool:
-    """
-    Set a real-time monitoring actions on selected resources.
-    The action kind is selected via model_type:
-        - Acknowledgement
-        - Downtime
-        - Check
-        - Comment
-    """
-    logger.info("Executing tool set_monitoring_actions")
-
-    # Check compatibility between model and params types
-    params.check(model_type)
-
-    return await MODELS_MIXIN_SET[model_type].set(params, resources)
-
-
-@monitoring.tool(
-    annotations={
-        "title": "Cancel monitoring actions",
-        "readOnlyHint": False,
-        "destructiveHint": True,
-        "idempotentHint": False,
-        "openWorldHint": True,
-    },
-    auth=require_roles(Role.EDITOR),
-)
-async def cancel_monitoring_actions(
-    model_type: Literal["acknowledgement", "downtime"],
-    model_ids: list[int],
-) -> dict[int, bool | BaseException]:
-    """
-    Cancel real-time monitoring actions  from their ids.
-    The action kind is selected via model_type:
-        - Acknowledgement
-        - Downtime
-    """
-    logger.info("Executing tool cancel_monitoring_actions")
-    return await MODELS_MIXIN_DELETE[model_type].delete(model_ids)
-
-
-@monitoring.tool(
-    annotations={
         "title": "Count resources by status in real-time monitoring",
         "readOnlyHint": True,
         "destructiveHint": False,
@@ -232,7 +134,7 @@ async def cancel_monitoring_actions(
     auth=require_roles(Role.READER),
 )
 async def count_monitoring_resources_by_status(
-    model_type: Literal["host", "service"],
+    model_type: ResourceStatusCountModelType,
     filters: Annotated[Sequence[ResourceStatusCountFilter] | None, FILTERS_FIELD] = None,
 ) -> ResourceStatusCount:
     """

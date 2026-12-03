@@ -51,4 +51,7 @@ class ServiceGroup(ListMixin[ServiceGroupFilter, ServiceGroupOrder, ServiceGroup
 
     endpoint: ClassVar[str] = "monitoring/servicegroups"
     model_type: ClassVar[str] = "service_group"
+
     view_cls: ClassVar[type[ServiceGroupView]] = ServiceGroupView
+    order_cls: ClassVar[type[ServiceGroupOrder]] = ServiceGroupOrder
+    filter_cls: ClassVar[type[ServiceGroupFilter]] = ServiceGroupFilter

@@ -80,4 +80,8 @@ class Downtime(
     endpoint: ClassVar[str] = "monitoring/downtimes"
     set_endpoint: ClassVar[str] = "monitoring/resources/downtime"
     model_type: ClassVar[str] = "downtime"
+
     view_cls: ClassVar[type[DowntimeView]] = DowntimeView
+    order_cls: ClassVar[type[DowntimeOrder]] = DowntimeOrder
+    filter_cls: ClassVar[type[DowntimeFilter]] = DowntimeFilter
+    params_cls: ClassVar[type[DowntimeParams]] = DowntimeParams

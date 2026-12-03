@@ -1,7 +1,7 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from centreon_mcp.components.tools.metric import get_service_metrics
-from centreon_mcp.types.monitoring.metric import Metric
+from centreon_mcp.types.monitoring.metric import MetricView
 
 MODULE = "centreon_mcp.components.tools.metric"
 
@@ -19,7 +19,7 @@ async def test_get_service_metrics(logger: MagicMock, metric_list: AsyncMock):
 
     # Mock Metric.list
     metrics = [
-        Metric(
+        MetricView(
             id=1,
             name="rta",
             unit="ms",
@@ -29,7 +29,7 @@ async def test_get_service_metrics(logger: MagicMock, metric_list: AsyncMock):
             critical_high_threshold=400.0,
             critical_low_threshold=None,
         ),
-        Metric(
+        MetricView(
             id=2,
             name="pl",
             unit="%",

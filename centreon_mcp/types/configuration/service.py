@@ -1,8 +1,16 @@
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, EnablementStatus, Link, Macro
+from centreon_mcp.utils.base import (
+    BaseFilter,
+    BaseOrder,
+    BaseParams,
+    BaseView,
+    EnablementStatus,
+    Link,
+    Macro,
+)
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
@@ -213,16 +221,7 @@ class ServicePartialParams(ServiceBaseParams):
     )
 
 
-class Service(
-    BaseModel,
-    CreateMixin[ServiceFullParams],
-    PatchMixin[ServicePartialParams],
-    ListMixin[ServiceFilter, ServiceOrder],
-    DeleteMixin,
-):
-    endpoint: ClassVar[str] = "configuration/services"
-    model_type: ClassVar[str] = "service"
-
+class ServiceView(BaseView):
     id: int
     name: str
     hosts: list[Link] | None = None
@@ -235,3 +234,18 @@ class Service(
     normal_check_interval: int | None = None
     retry_check_interval: int | None = None
     is_activated: bool
+
+
+class Service(
+    CreateMixin[ServiceFullParams],
+    PatchMixin[ServicePartialParams],
+    ListMixin[ServiceFilter, ServiceOrder, ServiceView],
+    DeleteMixin,
+):
+    """
+    Client of the Centreon `configuration/services` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/services"
+    model_type: ClassVar[str] = "service"
+    view_cls: ClassVar[type[ServiceView]] = ServiceView

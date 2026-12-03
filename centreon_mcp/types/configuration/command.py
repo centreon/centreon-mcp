@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 
 from pydantic import BaseModel, Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, ListMixin
 
 
@@ -79,10 +79,7 @@ class CommandParams(BaseParams):
     )
 
 
-class Command(BaseModel, ListMixin[CommandFilter, CommandOrder], CreateMixin[CommandParams]):
-    endpoint: ClassVar[str] = "configuration/commands"
-    model_type: ClassVar[str] = "command"
-
+class CommandView(BaseView):
     id: int
     name: str
     type: CommandType
@@ -90,3 +87,16 @@ class Command(BaseModel, ListMixin[CommandFilter, CommandOrder], CreateMixin[Com
     is_activated: bool
     is_shell: bool
     is_locked: bool
+
+
+class Command(
+    ListMixin[CommandFilter, CommandOrder, CommandView],
+    CreateMixin[CommandParams],
+):
+    """
+    Client of the Centreon `configuration/commands` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/commands"
+    model_type: ClassVar[str] = "command"
+    view_cls: ClassVar[type[CommandView]] = CommandView

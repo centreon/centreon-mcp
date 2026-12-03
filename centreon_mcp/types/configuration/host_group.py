@@ -1,8 +1,8 @@
 from typing import ClassVar, Literal
 
-from pydantic import AliasPath, BaseModel, Field, field_validator
+from pydantic import AliasPath, Field, field_validator
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
 from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
 
 DESCRIPTION = {
@@ -50,18 +50,7 @@ class HostGroupFullParams(HostGroupBaseParams):
     name: str = Field(description=DESCRIPTION["name"])
 
 
-class HostGroup(
-    BaseModel,
-    CreateMixin[HostGroupFullParams],
-    PutMixin[HostGroupPartialParams, HostGroupFullParams],
-    DeleteMixin,
-    ReadMixin,
-    ListMixin[HostGroupFilter, HostGroupOrder],
-):
-    endpoint: ClassVar[str] = "configuration/hosts/groups"
-    model_type: ClassVar[str] = "host_group"
-    full_params_cls: ClassVar[type[HostGroupFullParams]] = HostGroupFullParams
-
+class HostGroupView(BaseView):
     id: int
     name: str
     alias: str | None = None
@@ -80,3 +69,20 @@ class HostGroup(
         Convert list of Link to list of int to be aligned with params.
         """
         return [host["id"] for host in hosts]
+
+
+class HostGroup(
+    CreateMixin[HostGroupFullParams],
+    PutMixin[HostGroupPartialParams, HostGroupFullParams, HostGroupView],
+    DeleteMixin,
+    ReadMixin[HostGroupView],
+    ListMixin[HostGroupFilter, HostGroupOrder, HostGroupView],
+):
+    """
+    Client of the Centreon `configuration/hosts/groups` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/hosts/groups"
+    model_type: ClassVar[str] = "host_group"
+    full_params_cls: ClassVar[type[HostGroupFullParams]] = HostGroupFullParams
+    view_cls: ClassVar[type[HostGroupView]] = HostGroupView

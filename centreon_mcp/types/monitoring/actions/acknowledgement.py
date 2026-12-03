@@ -1,9 +1,7 @@
 from datetime import datetime
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel
-
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseResource
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseResource, BaseView
 from centreon_mcp.utils.mixins import DeleteMixin, ListMixin, ReadMixin, SetMixin
 from centreon_mcp.utils.request import request
 
@@ -42,17 +40,7 @@ class AcknowledgementParams(BaseParams):
     force_active_checks: bool = True
 
 
-class Acknowledgement(
-    BaseModel,
-    ReadMixin,
-    DeleteMixin,
-    ListMixin[AcknowledgementFilter, AcknowledgementOrder],
-    SetMixin[AcknowledgementParams],
-):
-    endpoint: ClassVar[str] = "monitoring/acknowledgements"
-    set_endpoint: ClassVar[str] = "monitoring/resources/acknowledge"
-    model_type: ClassVar[str] = "acknowledgement"
-
+class AcknowledgementView(BaseView):
     id: int
     host_id: int
     service_id: int | None = None
@@ -64,6 +52,22 @@ class Acknowledgement(
     is_notify_contacts: bool = True
     is_persistent_comment: bool = True
     is_sticky: bool = True
+
+
+class Acknowledgement(
+    ReadMixin[AcknowledgementView],
+    DeleteMixin,
+    ListMixin[AcknowledgementFilter, AcknowledgementOrder, AcknowledgementView],
+    SetMixin[AcknowledgementParams],
+):
+    """
+    Client of the Centreon `monitoring/acknowledgements` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "monitoring/acknowledgements"
+    set_endpoint: ClassVar[str] = "monitoring/resources/acknowledge"
+    model_type: ClassVar[str] = "acknowledgement"
+    view_cls: ClassVar[type[AcknowledgementView]] = AcknowledgementView
 
     @classmethod
     async def _delete(cls, model_id: int) -> bool:

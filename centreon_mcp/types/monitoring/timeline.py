@@ -1,11 +1,11 @@
 import json
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Literal, Self
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, Page, PageMetadata, Status
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView, Page, PageMetadata, Status
 from centreon_mcp.utils.request import request
 
 TimelineEventType = Literal["event", "notification", "downtime", "acknowledgement", "comment"]
@@ -46,7 +46,7 @@ class TimelineContact(BaseModel):
     name: str | None = None
 
 
-class TimelineEvent(BaseModel):
+class TimelineEventView(BaseView):
     id: int
     type: TimelineEventType
     date: datetime
@@ -57,6 +57,12 @@ class TimelineEvent(BaseModel):
     status: Status | None = None
     tries: int | None = None
 
+
+class TimelineEvent:
+    """
+    Client of the Centreon host and service timeline endpoints.
+    """
+
     @classmethod
     async def _list(
         cls,
@@ -65,7 +71,7 @@ class TimelineEvent(BaseModel):
         limit: int | None = None,
         page: int | None = None,
         order: TimelineOrder | None = None,
-    ) -> Page[Self]:
+    ) -> Page[TimelineEventView]:
         """
         Internal method to list timeline events for a resource.
         """
@@ -74,7 +80,7 @@ class TimelineEvent(BaseModel):
         params = {"search": search, "limit": limit, "page": page, "sort_by": sort_by}
         content = await request("GET", endpoint, params=params)
         return Page(
-            results=[cls(**item) for item in content["result"]],
+            results=[TimelineEventView(**item) for item in content["result"]],
             meta=PageMetadata(**content["meta"]),
         )
 
@@ -86,7 +92,7 @@ class TimelineEvent(BaseModel):
         limit: int | None = None,
         page: int | None = None,
         order: TimelineOrder | None = None,
-    ) -> Page[Self]:
+    ) -> Page[TimelineEventView]:
         """
         List timeline events for a host.
         """
@@ -102,7 +108,7 @@ class TimelineEvent(BaseModel):
         limit: int | None = None,
         page: int | None = None,
         order: TimelineOrder | None = None,
-    ) -> Page[Self]:
+    ) -> Page[TimelineEventView]:
         """
         List timeline events for a service.
         """

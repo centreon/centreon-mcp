@@ -3,18 +3,18 @@ from typing import Annotated
 from pydantic import Field
 
 from centreon_mcp.types.monitoring.actions.acknowledgement import (
-    Acknowledgement,
     AcknowledgementFilter,
     AcknowledgementOrder,
     AcknowledgementParams,
+    AcknowledgementView,
 )
 from centreon_mcp.types.monitoring.actions.check import CheckParams
 from centreon_mcp.types.monitoring.actions.comment import CommentParams
 from centreon_mcp.types.monitoring.actions.downtime import (
-    Downtime,
     DowntimeFilter,
     DowntimeOrder,
     DowntimeParams,
+    DowntimeView,
 )
 
 MonitoringActionFilter = Annotated[
@@ -34,4 +34,4 @@ MonitoringActionParams = Annotated[
 ]
 
 
-MonitoringAction = Acknowledgement | Downtime
+MonitoringAction = AcknowledgementView | DowntimeView

@@ -19,6 +19,7 @@ from centreon_mcp.types.configuration.host_category import (
     HostCategoryFullParams,
     HostCategoryOrder,
     HostCategoryPartialParams,
+    HostCategoryView,
 )
 from centreon_mcp.types.configuration.host_group import (
     HostGroup,
@@ -26,6 +27,7 @@ from centreon_mcp.types.configuration.host_group import (
     HostGroupFullParams,
     HostGroupOrder,
     HostGroupPartialParams,
+    HostGroupView,
 )
 from centreon_mcp.types.configuration.host_severity import (
     HostSeverity,
@@ -33,6 +35,7 @@ from centreon_mcp.types.configuration.host_severity import (
     HostSeverityFullParams,
     HostSeverityOrder,
     HostSeverityPartialParams,
+    HostSeverityView,
 )
 from centreon_mcp.types.configuration.host_template import (
     HostTemplate,
@@ -71,6 +74,7 @@ from centreon_mcp.types.configuration.service_severity import (
     ServiceSeverityFullParams,
     ServiceSeverityOrder,
     ServiceSeverityPartialParams,
+    ServiceSeverityView,
 )
 from centreon_mcp.types.configuration.service_template import (
     ServiceTemplate,
@@ -86,6 +90,7 @@ from centreon_mcp.types.configuration.time_period import (
     TimePeriodFullParams,
     TimePeriodOrder,
     TimePeriodPartialParams,
+    TimePeriodView,
     WeekDay,
 )
 
@@ -180,7 +185,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         (
             "configuration/hosts/categories",
             HostCategory,
-            HostCategory(
+            HostCategoryView(
                 id=10, name="host_category_name", alias="host_category_alias", is_activated=True
             ),
             HostCategoryPartialParams(
@@ -196,7 +201,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         (
             "configuration/hosts/groups",
             HostGroup,
-            HostGroup(
+            HostGroupView(
                 id=10,
                 name="host_group_name",
                 alias="host_group_alias",
@@ -217,7 +222,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         (
             "configuration/hosts/severities",
             HostSeverity,
-            HostSeverity(
+            HostSeverityView(
                 id=10,
                 name="host_severity_name",
                 alias="host_severity_alias",
@@ -238,7 +243,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         (
             "configuration/services/severities",
             ServiceSeverity,
-            ServiceSeverity(
+            ServiceSeverityView(
                 id=10, name="name", alias="alias", level=10, icon_id=5, is_activated=True
             ),
             ServiceSeverityPartialParams(alias="new_alias", level=20),
@@ -249,7 +254,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         (
             "configuration/timeperiods",
             TimePeriod,
-            TimePeriod(
+            TimePeriodView(
                 id=5,
                 name="name",
                 alias="alias",

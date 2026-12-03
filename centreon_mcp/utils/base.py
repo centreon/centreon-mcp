@@ -33,6 +33,13 @@ FILTERS_FIELD = Field(
 )
 
 
+class BaseView(BaseModel):
+    """
+    Base class of the entity data models: parsed from Centreon API responses and returned as MCP
+    tool output. Subclasses carry no docstring, which would become their JSON schema description.
+    """
+
+
 class HostState(IntEnum):
     UP = 0
     DOWN = 1

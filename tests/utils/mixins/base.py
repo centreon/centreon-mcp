@@ -3,7 +3,14 @@ from unittest.mock import AsyncMock, call, patch
 
 from pydantic import BaseModel
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseResource, Page, PageMetadata
+from centreon_mcp.utils.base import (
+    BaseFilter,
+    BaseOrder,
+    BaseResource,
+    BaseView,
+    Page,
+    PageMetadata,
+)
 from centreon_mcp.utils.mixins import (
     CountMixin,
     CreateMixin,
@@ -85,7 +92,7 @@ class TestPutMixinBase:
         request: AsyncMock,
         endpoint: str,
         model_cls: type[PutMixin],
-        model: PutMixin,
+        model: BaseView,
         partial_params: BaseModel,
         full_params: BaseModel,
     ):
@@ -110,7 +117,7 @@ class TestPutMixinBase:
         put_mixin: AsyncMock,
         endpoint: str,
         model_cls: type[PutMixin],
-        model: PutMixin,
+        model: BaseView,
         partial_params: BaseModel,
         full_params: BaseModel,
     ):
@@ -154,7 +161,7 @@ class TestReadMixinBase:
         request.assert_awaited_once_with("GET", f"{endpoint}/{model_id}")
 
         # Assert result
-        assert result == model(**payload)
+        assert result == model.view_cls(**payload)
 
 
 class TestPatchMixinBase:
@@ -238,7 +245,7 @@ class TestListMixinBase:
 
         # Assert result
         assert result == Page(
-            results=[model(**payload)], meta=PageMetadata(page=page, limit=limit, total=50)
+            results=[model.view_cls(**payload)], meta=PageMetadata(page=page, limit=limit, total=50)
         )
 
 
@@ -289,4 +296,4 @@ class TestCountMixinBase:
         request.assert_awaited_once_with("GET", endpoint, params=params)
 
         # Assert result
-        assert result == model(**payload)
+        assert result == model.view_cls(**payload)

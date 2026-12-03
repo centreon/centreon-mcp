@@ -2,7 +2,7 @@ from fastmcp import FastMCP
 
 from centreon_mcp import logger
 from centreon_mcp.auth import Role, require_roles
-from centreon_mcp.types.monitoring.metric import Metric
+from centreon_mcp.types.monitoring.metric import Metric, MetricView
 
 metric = FastMCP()
 
@@ -17,7 +17,7 @@ metric = FastMCP()
     },
     auth=require_roles(Role.READER),
 )
-async def get_service_metrics(host_id: int, service_id: int) -> list[Metric]:
+async def get_service_metrics(host_id: int, service_id: int) -> list[MetricView]:
     """
     Get all metrics of a service with their current values and thresholds.
     Returns metric name, unit, current value, and warning/critical thresholds.

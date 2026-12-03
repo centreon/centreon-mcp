@@ -1,9 +1,11 @@
 from typing import Any
 
-from pydantic import BaseModel, model_validator
+from pydantic import model_validator
+
+from centreon_mcp.utils.base import BaseView
 
 
-class BaseStatusCount(BaseModel):
+class BaseStatusCountView(BaseView):
     @model_validator(mode="before")
     @classmethod
     def flatten(cls, data: dict[str, Any]):

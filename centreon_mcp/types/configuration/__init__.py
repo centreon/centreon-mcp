@@ -3,90 +3,90 @@ from typing import Annotated
 from pydantic import Field
 
 from centreon_mcp.types.configuration.command import (
-    Command,
     CommandFilter,
     CommandOrder,
     CommandParams,
+    CommandView,
 )
 from centreon_mcp.types.configuration.host import (
-    Host,
     HostFilter,
     HostFullParams,
     HostOrder,
     HostPartialParams,
+    HostView,
 )
 from centreon_mcp.types.configuration.host_category import (
-    HostCategory,
     HostCategoryFilter,
     HostCategoryFullParams,
     HostCategoryOrder,
     HostCategoryPartialParams,
+    HostCategoryView,
 )
 from centreon_mcp.types.configuration.host_group import (
-    HostGroup,
     HostGroupFilter,
     HostGroupFullParams,
     HostGroupOrder,
     HostGroupPartialParams,
+    HostGroupView,
 )
 from centreon_mcp.types.configuration.host_severity import (
-    HostSeverity,
     HostSeverityFilter,
     HostSeverityFullParams,
     HostSeverityOrder,
     HostSeverityPartialParams,
+    HostSeverityView,
 )
 from centreon_mcp.types.configuration.host_template import (
-    HostTemplate,
     HostTemplateFilter,
     HostTemplateFullParams,
     HostTemplateOrder,
     HostTemplatePartialParams,
+    HostTemplateView,
 )
 from centreon_mcp.types.configuration.monitoring_server import (
-    MonitoringServer,
     MonitoringServerFilter,
     MonitoringServerOrder,
+    MonitoringServerView,
 )
 from centreon_mcp.types.configuration.service import (
-    Service,
     ServiceFilter,
     ServiceFullParams,
     ServiceOrder,
     ServicePartialParams,
+    ServiceView,
 )
 from centreon_mcp.types.configuration.service_category import (
-    ServiceCategory,
     ServiceCategoryFilter,
     ServiceCategoryFullParams,
     ServiceCategoryOrder,
+    ServiceCategoryView,
 )
 from centreon_mcp.types.configuration.service_group import (
-    ServiceGroup,
     ServiceGroupFilter,
     ServiceGroupFullParams,
     ServiceGroupOrder,
+    ServiceGroupView,
 )
 from centreon_mcp.types.configuration.service_severity import (
-    ServiceSeverity,
     ServiceSeverityFilter,
     ServiceSeverityFullParams,
     ServiceSeverityOrder,
     ServiceSeverityPartialParams,
+    ServiceSeverityView,
 )
 from centreon_mcp.types.configuration.service_template import (
-    ServiceTemplate,
     ServiceTemplateFilter,
     ServiceTemplateFullParams,
     ServiceTemplateOrder,
     ServiceTemplatePartialParams,
+    ServiceTemplateView,
 )
 from centreon_mcp.types.configuration.time_period import (
-    TimePeriod,
     TimePeriodFilter,
     TimePeriodFullParams,
     TimePeriodOrder,
     TimePeriodPartialParams,
+    TimePeriodView,
 )
 
 ConfigurationFilter = Annotated[
@@ -153,17 +153,17 @@ ConfigurationPartialParams = Annotated[
 ]
 
 Configuration = (
-    Command
-    | HostCategory
-    | HostGroup
-    | HostSeverity
-    | HostTemplate
-    | Host
-    | MonitoringServer
-    | Service
-    | ServiceCategory
-    | ServiceGroup
-    | ServiceTemplate
-    | ServiceSeverity
-    | TimePeriod
+    CommandView
+    | HostCategoryView
+    | HostGroupView
+    | HostSeverityView
+    | HostTemplateView
+    | HostView
+    | MonitoringServerView
+    | ServiceView
+    | ServiceCategoryView
+    | ServiceGroupView
+    | ServiceTemplateView
+    | ServiceSeverityView
+    | TimePeriodView
 )

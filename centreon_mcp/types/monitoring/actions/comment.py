@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
 from centreon_mcp.utils.base import BaseParams, BaseResource
 from centreon_mcp.utils.mixins import SetMixin
@@ -15,7 +15,11 @@ class CommentParams(BaseParams):
     date: datetime = Field(default_factory=lambda: datetime.now(tz=UTC))
 
 
-class Comment(BaseModel, SetMixin[CommentParams]):
+class Comment(SetMixin[CommentParams]):
+    """
+    Client of the Centreon `monitoring/resources/comments` endpoint.
+    """
+
     endpoint: ClassVar[str] = "monitoring/resources/comments"
     set_endpoint: ClassVar[str] = "monitoring/resources/comments"
     model_type: ClassVar[str] = "comment"

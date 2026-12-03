@@ -39,13 +39,21 @@ by `plugin.tenants()` to prove connectivity.
 
 Three layers, and almost every change touches them in this order:
 
-1. **`centreon_mcp/types/`** — one module per Centreon entity. Each declares a Pydantic model of the
-   entity plus its `*Filter`, `*Order` and `*Params` companions, and composes the CRUD mixins it
-   supports. This is where all Centreon API knowledge lives (endpoint paths, field names, quirks).
+1. **`centreon_mcp/types/`** — one module per Centreon entity. Each declares the entity as two
+   classes: a client named after the entity (`Host`), which is not a `BaseModel` and composes the
+   CRUD mixins it supports, and a `<Entity>View` data model (`HostView`, subclass of `BaseView` in
+   `utils/base.py`), which is both the parsed Centreon response and the MCP output contract. The
+   module also declares the `*Filter`, `*Order` and `*Params` companions. This is where all
+   Centreon API knowledge lives (endpoint paths, field names, quirks). Reshaping a response that
+   diverges from what we expose (`AliasPath`, `field_validator(mode="before")`, as in
+   `host_group.py` and `time_period.py`) stays on the view.
 2. **`centreon_mcp/utils/mixins.py`** — generic, reusable HTTP behaviour: `CreateMixin`, `ReadMixin`,
    `ListMixin`, `UpdateMixin` (via `PutMixin`/`PatchMixin`), `DeleteMixin`, `SetMixin`, `CountMixin`.
-   A model gets an operation by inheriting the mixin, parameterised with its own types. Endpoints
-   come from the model's `endpoint`/`set_endpoint` class vars.
+   A client gets an operation by inheriting the mixin, parameterised with its own types; the mixins
+   returning data (`ReadMixin[V]`, `ListMixin[F, O, V]`, `CountMixin[F, V]`, `PutMixin[P, F, V]`) are
+   generic over the view (bound to `BaseView`) and build it from the client's `view_cls` class var.
+   Endpoints come from the client's `endpoint`/`set_endpoint` class vars. Clients without a mixin
+   (`Metric`, `TimelineEvent`, `Platform`) follow the same client/view split.
 3. **`centreon_mcp/components/`** — the MCP components, split by kind into two `FastMCP` sub-apps
    listed in `components/__init__.py` and mounted by `__main__.py`:
    - `components/tools/` — the MCP tools. `tools/__init__.py` builds the `tools` app and mounts one
@@ -112,7 +120,8 @@ Two consequences to respect:
 
 - `model_type` is duplicated: it discriminates the union **and** keys the
   `MODELS_MIXIN_{LIST,CREATE,UPDATE,DELETE,SET,COUNT}` dicts in the `mapping.py` modules, which is
-  how a tool resolves the model class to call.
+  how a tool resolves the client class to call. The unions (`Configuration`, `Monitoring`, …)
+  hold the views; the mappings hold the clients.
 - Because Pydantic only validates that the payload is *one of* the union members, the tool must
   cross-check it against the selected `model_type`. Every tool calls `.check(model_type)` on its
   params/filters/order (`BaseParams.check` and friends in `utils/base.py`) before dispatching. Skip
@@ -140,11 +149,14 @@ reference:
 
 1. New module in `types/configuration/` (or `types/monitoring/`) with a `DESCRIPTION` dict of field
    docs, then `<Entity>Order`, `<Entity>Filter`, `<Entity>BaseParams` →
-   `<Entity>PartialParams`/`<Entity>FullParams`, and the model class inheriting `BaseModel` plus its
-   mixins with `endpoint`, `model_type` and `full_params_cls` class vars.
-2. Export the new names from the package `__init__.py` and add them to the relevant
-   `Configuration*`/`Monitoring*` unions.
-3. Register the model in the applicable `MODELS_MIXIN_*` lists in `mapping.py`.
+   `<Entity>PartialParams`/`<Entity>FullParams`, the `<Entity>View` data model (`BaseView`, fields
+   only, no docstring: it would become the output schema description), and the `<Entity>` client
+   composing its mixins with `endpoint`, `model_type`, `full_params_cls` and `view_cls` class vars.
+   Action-only clients (`Check`, `Comment`) have no view.
+2. Export the view and its `Filter`/`Order`/`Params` from the package `__init__.py` and add them to
+   the relevant `Configuration*`/`Monitoring*` unions. The client is not exported there:
+   `mapping.py` and the tools import it from its module.
+3. Register the client in the applicable `MODELS_MIXIN_*` lists in `mapping.py`.
 4. Add the `model_type` literal to each tool in `components/tools/` that should accept it — the `Literal`
    lists differ per tool (e.g. `monitoring_server` is listable but not creatable). A brand-new tool
    must also declare `auth=require_roles(Role.<LEVEL>)` following the role convention above.
@@ -162,8 +174,9 @@ format-heavy fields).
   `.env` in tests.
 - Mixin tests are shared abstract bases in `tests/utils/mixins/base.py` (`__test__ = False`),
   subclassed per domain with `__test__ = True` and a `@pytest.mark.parametrize` table supplying
-  `model`/`endpoint`/`params`. Adding an entity means adding rows, not new test logic.
-- Everything is mocked at `centreon_mcp.utils.mixins.request` or at the component's model method —
+  `model` (the client class)/`endpoint`/`params`. Adding an entity means adding rows, not new test
+  logic.
+- Everything is mocked at `centreon_mcp.utils.mixins.request` or at the component's client method —
   no test hits the network. Component tests also patch the module `logger`.
 - Code that reaches `auth.plugin` (e.g. `utils/request.py`) is tested by patching the module's
   `auth` import (`patch("centreon_mcp.utils.request.auth")`) and stubbing `plugin.tenant` with an

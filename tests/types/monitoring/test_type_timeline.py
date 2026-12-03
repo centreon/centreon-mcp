@@ -1,6 +1,11 @@
 from unittest.mock import AsyncMock, patch
 
-from centreon_mcp.types.monitoring.timeline import TimelineEvent, TimelineFilter, TimelineOrder
+from centreon_mcp.types.monitoring.timeline import (
+    TimelineEvent,
+    TimelineEventView,
+    TimelineFilter,
+    TimelineOrder,
+)
 from centreon_mcp.utils.base import Page, PageMetadata
 
 MODULE = "centreon_mcp.types.monitoring.timeline"
@@ -17,7 +22,8 @@ async def test_timeline_list_for_host(request: AsyncMock):
     order = TimelineOrder(field="type", order="ASC")
 
     # Mock request
-    request.return_value = {"result": [], "meta": {"page": page, "limit": limit, "total": 0}}
+    event = {"id": 1, "type": "downtime", "date": "2026-05-28T10:00:00Z", "content": "content"}
+    request.return_value = {"result": [event], "meta": {"page": page, "limit": limit, "total": 1}}
 
     # Call test function
     result = await TimelineEvent.list_for_host(host_id, filters, limit, page, order)
@@ -32,7 +38,9 @@ async def test_timeline_list_for_host(request: AsyncMock):
     request.assert_awaited_once_with("GET", f"monitoring/hosts/{host_id}/timeline", params=params)
 
     # Assert results
-    assert result == Page(results=[], meta=PageMetadata(page=page, limit=limit, total=0))
+    assert result == Page(
+        results=[TimelineEventView(**event)], meta=PageMetadata(page=page, limit=limit, total=1)
+    )
 
 
 @patch(f"{MODULE}.request", new_callable=AsyncMock)

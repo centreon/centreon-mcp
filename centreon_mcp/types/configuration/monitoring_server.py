@@ -1,9 +1,9 @@
 from datetime import datetime
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from centreon_mcp.utils.base import BaseFilter, BaseOrder
+from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView
 from centreon_mcp.utils.mixins import ListMixin
 from centreon_mcp.utils.request import request
 
@@ -21,10 +21,7 @@ class MonitoringServerFilter(BaseFilter):
     monitoring_server_name: str | None = Field(default=None, serialization_alias="name $lk")
 
 
-class MonitoringServer(BaseModel, ListMixin[MonitoringServerFilter, MonitoringServerOrder]):
-    endpoint: ClassVar[str] = "configuration/monitoring-servers"
-    model_type: ClassVar[str] = "monitoring_server"
-
+class MonitoringServerView(BaseView):
     id: int
     name: str
     address: str
@@ -49,6 +46,18 @@ class MonitoringServer(BaseModel, ListMixin[MonitoringServerFilter, MonitoringSe
     remote_server_use_as_proxy: bool
     is_updated: bool
     is_activate: bool
+
+
+class MonitoringServer(
+    ListMixin[MonitoringServerFilter, MonitoringServerOrder, MonitoringServerView],
+):
+    """
+    Client of the Centreon `configuration/monitoring-servers` endpoint.
+    """
+
+    endpoint: ClassVar[str] = "configuration/monitoring-servers"
+    model_type: ClassVar[str] = "monitoring_server"
+    view_cls: ClassVar[type[MonitoringServerView]] = MonitoringServerView
 
     @classmethod
     async def manage(

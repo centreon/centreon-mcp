@@ -15,5 +15,5 @@ wheels/
 # Coverage
 .coverage
 
-
-
+# Personal Claude Code context
+CLAUDE.local.md

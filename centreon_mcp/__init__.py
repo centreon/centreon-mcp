@@ -26,6 +26,11 @@ class Settings(BaseSettings):
         default=None,
         description="URL to a website with more information about your server. Displayed in client applications",
     )
+    api_version: Literal["25.10", "26.10"] = Field(
+        default="25.10",
+        description="Centreon Web API version the server targets. Every tenant checked at startup "
+        "must run it, and only the tools and prompts supporting it are exposed.",
+    )
     auth_plugin: str = Field(
         default="none",
         description="Name of the authentication plugin to load, among those registered under the "

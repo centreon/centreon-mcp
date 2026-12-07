@@ -1,5 +1,7 @@
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
+import pytest
+
 from centreon_mcp import settings
 from centreon_mcp.__main__ import health, lifespan, main
 from centreon_mcp.auth.models import Tenant
@@ -28,6 +30,9 @@ def test_main(auth: MagicMock, mcp: MagicMock):
 
     # Assert all components are mounted
     mcp.mount.assert_has_calls([call(component) for component in [*components, *plugin_components]])
+
+    # Assert only the components tagged with the configured API version are exposed
+    mcp.enable.assert_called_once_with(tags={settings.api_version}, only=True)
 
     # Assert mcp.run called with rigt args
     mcp.run.assert_called_once_with(
@@ -62,9 +67,10 @@ async def test_lifespan(
         Version(version="25.10.0", major="25", minor="10", fix=fix) for fix in ["0", "3", "5"]
     ]
 
-    # Call test function
-    async with lifespan(app):
-        pass
+    # Call test function, with every tenant on the configured API version
+    with patch(f"{MODULE}.settings", settings.model_copy(update={"api_version": "25.10"})):
+        async with lifespan(app):
+            pass
 
     # Assert client instanciated with correct args
     async_client_cls.assert_called_once_with(
@@ -75,6 +81,44 @@ async def test_lifespan(
     platform_get_web_version.assert_has_awaits([call(tenant) for tenant in tenants])
 
     # Assert client.aclose awaited once
+    client.aclose.assert_awaited_once_with()
+
+
+@patch(f"{MODULE}.AsyncClient", new_callable=MagicMock)
+@patch(f"{MODULE}.Platform.get_web_version", new_callable=AsyncMock)
+@patch(f"{MODULE}.auth", new_callable=MagicMock)
+async def test_lifespan_api_version_mismatch(
+    auth: MagicMock, platform_get_web_version: AsyncMock, async_client_cls: MagicMock
+):
+
+    # Mock the Centreon client instantiated by the lifespan
+    client = MagicMock()
+    client.aclose = AsyncMock(return_value=None)
+    async_client_cls.return_value = client
+
+    # Mock auth plugin: three tenants, two of them on other API versions
+    auth.plugin.settings.model_dump_json.return_value = ""
+    tenants = [Tenant(name=f"tenant{i}", base_url=f"https://centreon{i}") for i in range(3)]
+    auth.plugin.tenants = AsyncMock(return_value=tenants)
+    platform_get_web_version.side_effect = [
+        Version(version=f"{major}.10.{fix}", major=major, minor="10", fix=fix)
+        for major, fix in [("25", "3"), ("26", "0"), ("24", "12")]
+    ]
+
+    # Call test function: the server refuses to start, naming every mismatching tenant
+    with (
+        patch(f"{MODULE}.settings", settings.model_copy(update={"api_version": "25.10"})),
+        pytest.raises(RuntimeError) as error,
+    ):
+        async with lifespan(MagicMock()):
+            pass  # pragma: no cover
+
+    assert str(error.value) == (
+        "CENTREON_API_VERSION is 25.10, but these tenants run another Centreon Web API "
+        "version: tenant1 (https://centreon1): 26.10.0, tenant2 (https://centreon2): 24.10.12"
+    )
+
+    # Assert the Centreon client is closed anyway
     client.aclose.assert_awaited_once_with()
 
 

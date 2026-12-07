@@ -32,6 +32,7 @@ actions = FastMCP()
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def list_monitoring_actions(
     model_type: MonitoringActionListModelType,
@@ -71,6 +72,7 @@ async def list_monitoring_actions(
         "openWorldHint": True,
     },
     auth=require_roles(Role.EDITOR),
+    tags={"25.10", "26.10"},
 )
 async def set_monitoring_actions(
     model_type: MonitoringActionSetModelType,
@@ -102,6 +104,7 @@ async def set_monitoring_actions(
         "openWorldHint": True,
     },
     auth=require_roles(Role.EDITOR),
+    tags={"25.10", "26.10"},
 )
 async def cancel_monitoring_actions(
     model_type: MonitoringActionDeleteModelType,

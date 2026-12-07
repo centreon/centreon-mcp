@@ -26,25 +26,41 @@ async def lifespan(app: FastMCP):
     # Initialize Centreon client
     request.client = AsyncClient(verify=settings.verify, timeout=settings.client_timeout)
 
-    # Test Centreon API connectivity and get web version
-    tenants = await auth.plugin.tenants()
-    tasks = [asyncio.create_task(Platform.get_web_version(tenant)) for tenant in tenants]
-    versions = await asyncio.gather(*tasks)
-    logger.info(
-        "Connected Tenants: %s",
-        json.dumps(
-            [
-                {"name": tenant.name, "url": tenant.base_url, "version": version.version}
-                for tenant, version in zip(tenants, versions)
-            ],
-            indent=2,
-        ),
-    )
+    try:
+        # Test Centreon API connectivity and get web version
+        tenants = await auth.plugin.tenants()
+        tasks = [asyncio.create_task(Platform.get_web_version(tenant)) for tenant in tenants]
+        versions = await asyncio.gather(*tasks)
 
-    yield
+        # Refuse to start when a tenant runs another API version than the configured one. Tenants
+        # resolved per request, outside plugin.tenants(), cannot be checked here.
+        mismatches = [
+            f"{tenant.name} ({tenant.base_url}): {version.version}"
+            for tenant, version in zip(tenants, versions)
+            if not version.version.startswith(f"{settings.api_version}.")
+        ]
+        if mismatches:
+            raise RuntimeError(
+                f"CENTREON_API_VERSION is {settings.api_version}, but these tenants run another "
+                f"Centreon Web API version: {', '.join(mismatches)}"
+            )
 
-    # Close Centreon Client
-    await request.client.aclose()
+        logger.info(
+            "Connected Tenants: %s",
+            json.dumps(
+                [
+                    {"name": tenant.name, "url": tenant.base_url, "version": version.version}
+                    for tenant, version in zip(tenants, versions)
+                ],
+                indent=2,
+            ),
+        )
+
+        yield
+
+    finally:
+        # Close Centreon Client, also when startup is refused
+        await request.client.aclose()
 
 
 mcp = FastMCP(name="Centreon MCP Server", lifespan=lifespan, website_url=settings.mcp_website_url)
@@ -75,6 +91,9 @@ def main():
 
     # Import built in and plugin specific components
     [mcp.mount(server) for server in [*components, *auth.plugin.components()]]
+
+    # Expose only the components tagged with the configured Centreon API version
+    mcp.enable(tags={settings.api_version}, only=True)
 
     # Start Centreon MCP
     mcp.run(transport="http", host=settings.mcp_host, port=settings.mcp_port)

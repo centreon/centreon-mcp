@@ -48,6 +48,7 @@ monitoring.mount(actions)
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def list_monitoring_resources(
     filters: Annotated[list[ResourceFilter] | None, FILTERS_FIELD] = None,
@@ -92,6 +93,7 @@ async def list_monitoring_resources(
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def list_monitoring_entities(
     model_type: MonitoringListModelType,
@@ -132,6 +134,7 @@ async def list_monitoring_entities(
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def count_monitoring_resources_by_status(
     model_type: ResourceStatusCountModelType,

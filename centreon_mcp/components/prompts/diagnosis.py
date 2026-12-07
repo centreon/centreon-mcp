@@ -13,6 +13,7 @@ diagnosis = FastMCP()
 @diagnosis.prompt(
     title="Host Diagnosis",
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 def host_diagnosis(
     host_name: Annotated[

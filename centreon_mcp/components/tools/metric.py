@@ -16,6 +16,7 @@ metric = FastMCP()
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def get_service_metrics(host_id: int, service_id: int) -> list[MetricView]:
     """

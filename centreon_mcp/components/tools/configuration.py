@@ -37,6 +37,7 @@ configuration = FastMCP()
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
+    tags={"25.10", "26.10"},
 )
 async def list_configurations(
     model_type: ConfigurationListModelType,
@@ -82,6 +83,7 @@ async def list_configurations(
         "openWorldHint": True,
     },
     auth=require_roles(Role.EDITOR),
+    tags={"25.10", "26.10"},
 )
 async def create_configuration(
     model_type: ConfigurationCreateModelType,
@@ -114,6 +116,7 @@ async def create_configuration(
         "openWorldHint": True,
     },
     auth=require_roles(Role.EDITOR),
+    tags={"25.10", "26.10"},
 )
 async def update_configuration(
     model_type: ConfigurationUpdateModelType,
@@ -146,6 +149,7 @@ async def update_configuration(
         "openWorldHint": True,
     },
     auth=require_roles(Role.ADMIN),
+    tags={"25.10", "26.10"},
 )
 async def delete_configurations(
     model_type: ConfigurationDeleteModelType,
@@ -173,6 +177,7 @@ async def delete_configurations(
         "openWorldHint": True,
     },
     auth=require_roles(Role.ADMIN),
+    tags={"25.10", "26.10"},
 )
 async def manage_monitoring_server_configurations(
     action: Literal["generate", "reload"],

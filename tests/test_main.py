@@ -29,8 +29,9 @@ def test_main(auth: MagicMock, mcp: MagicMock):
     # Assert all components are mounted
     mcp.mount.assert_has_calls([call(component) for component in [*components, *plugin_components]])
 
-    # Assert only the components tagged with the configured API version are exposed
-    mcp.enable.assert_called_once_with(tags={settings.api_version}, only=True)
+    # Assert the components tagged only with other API versions are hidden
+    mcp.disable.assert_called_once_with(tags={"25.10", "26.10"} - {settings.api_version})
+    mcp.enable.assert_called_once_with(tags={settings.api_version})
 
     # Assert mcp.run called with rigt args
     mcp.run.assert_called_once_with(

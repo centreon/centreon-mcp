@@ -25,7 +25,6 @@ timeline = FastMCP()
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
-    tags={"25.10", "26.10"},
 )
 async def get_host_timeline(
     host_id: int,
@@ -56,7 +55,6 @@ async def get_host_timeline(
         "openWorldHint": True,
     },
     auth=require_roles(Role.READER),
-    tags={"25.10", "26.10"},
 )
 async def get_service_timeline(
     host_id: int,

@@ -127,7 +127,7 @@ Authentication is handled by a plugin, selected with the `CENTREON_AUTH_PLUGIN` 
 
 Each plugin reads its own settings from `CENTREON_*` environment variables, described in its section below.
 
-> A plugin may add its own tools and prompts to the server. Like the built-in ones, each must be tagged with the Centreon Web API versions it supports (e.g. `tags={"25.10", "26.10"}`): the server hides any tool or prompt not tagged with `CENTREON_API_VERSION`.
+> A plugin may add its own tools and prompts to the server. An untagged tool or prompt is exposed whatever the Centreon Web API version; one that only supports some versions is tagged with them (e.g. `tags={"26.10"}`), and the server hides it when `CENTREON_API_VERSION` is another.
 
 ### `none` (default)
 

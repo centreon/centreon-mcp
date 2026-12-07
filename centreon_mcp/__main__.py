@@ -1,13 +1,14 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from typing import get_args
 
 from fastmcp import FastMCP
 from httpx import AsyncClient
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from centreon_mcp import auth, logger, settings
+from centreon_mcp import Settings, auth, logger, settings
 from centreon_mcp.components import components
 from centreon_mcp.types.platform import Platform
 from centreon_mcp.utils import request
@@ -96,8 +97,11 @@ def main():
     # Import built in and plugin specific components
     [mcp.mount(server) for server in [*components, *auth.plugin.components()]]
 
-    # Expose only the components tagged with the configured Centreon API version
-    mcp.enable(tags={settings.api_version}, only=True)
+    # Hide the components tagged only with other Centreon API versions: untagged ones support every
+    # version, and enabling the configured version keeps those tagged with several
+    api_versions = set(get_args(Settings.model_fields["api_version"].annotation))
+    mcp.disable(tags=api_versions - {settings.api_version})
+    mcp.enable(tags={settings.api_version})
 
     # Start Centreon MCP
     mcp.run(transport="http", host=settings.mcp_host, port=settings.mcp_port)

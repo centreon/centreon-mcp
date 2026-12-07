@@ -34,8 +34,9 @@ The `FastMCP` app is built at import time as the module-level `mcp` in `centreon
 probe; it never contacts Centreon). `main()`
 then loads the plugin, attaches its provider with `mcp.auth = auth.plugin.provider()` — FastMCP only
 reads it when `run()` builds the HTTP app — mounts the built-in components plus
-`auth.plugin.components()`, enables only the components tagged with the configured version
-(`mcp.enable(tags={settings.api_version}, only=True)`), and runs. `lifespan` calls
+`auth.plugin.components()`, hides the components tagged only with other API versions (the
+`Settings.api_version` literal values: `mcp.disable` them, then `mcp.enable` the configured one),
+and runs. `lifespan` calls
 `platform/versions` on every tenant returned by `plugin.tenants()` to prove connectivity, and
 logs one warning naming each tenant that runs another `major.minor` than `CENTREON_API_VERSION`,
 without refusing to start. Tenants resolved per request, outside `tenants()`, are not checked.
@@ -71,13 +72,13 @@ Three layers, and almost every change touches them in this order:
      `monitoring` is a package: its `__init__.py` holds the resource/entity/status tools and mounts
      `monitoring/actions.py` (list, set and cancel monitoring actions).
      Every tool declares `auth=require_roles(Role.<LEVEL>)` — a convention nothing enforces, and a
-     tool without it is open to every caller. Every tool also declares `tags=` the Centreon API
-     versions it supports, written out (`tags={"25.10", "26.10"}`): `main()` hides any component not
-     tagged with `CENTREON_API_VERSION`. Tags are for tools appearing or disappearing as a whole;
-     per-model differences between versions go through the unions.
+     tool without it is open to every caller. An untagged component supports every Centreon API
+     version; only one missing from some version declares `tags=` the versions it supports, written
+     out (`tags={"26.10"}`), and `main()` hides it on the others. Tags are for tools appearing or
+     disappearing as a whole; per-model differences between versions go through the unions.
    - `components/prompts/` — the MCP prompts. `prompts/__init__.py` builds the `prompts` app and
      mounts one `FastMCP` sub-app per module. `diagnosis` holds `host_diagnosis(host_name)`
-     (`READER`, tagged like tools), which returns a step-by-step plan that chains the
+     (`READER`), which returns a step-by-step plan that chains the
      read-only tools (`list_*`, `get_*`, `count_*`) into a "Describe, Understand, Act"
      diagnosis of a host. Prompts declare `require_roles` like tools do. Their text names tools,
      `model_type` values and filter fields, so renaming any of them means updating the prompt too.
@@ -108,8 +109,8 @@ absolute URL.
   logs it as a warning with traceback and denies too. Never raise `AuthenticationError` for plugin
   misconfiguration, or the fault is logged as a routine refusal.
 - `components()` is optional (default `[]`): `FastMCP` sub-apps the plugin mounts next to the
-  built-in ones, for deployment-specific tools. They must declare `require_roles` and the API
-  version `tags` themselves: an untagged component is hidden.
+  built-in ones, for deployment-specific tools. They must declare `require_roles` themselves, and
+  API version `tags` only when they do not support every version.
 - Plugins are discovered through the `centreon_mcp.auth` entry-point group declared in
   `pyproject.toml`; `auth.load()` instantiates the one named by `CENTREON_AUTH_PLUGIN` into the
   module-level `auth.plugin`. A new plugin needs an entry-point line — and `uv sync` to register it.
@@ -198,8 +199,8 @@ reference:
    change. The mappings, unions and tool literals follow from its mixins: `monitoring_server`, for
    instance, is listable but not creatable because it only inherits `ListMixin`.
 3. Update the tools' docstrings listing the entities. A brand-new tool must also declare
-   `auth=require_roles(Role.<LEVEL>)` following the role convention above, and
-   `tags=` the API versions it supports (`tags={"25.10", "26.10"}` when all), or it is hidden.
+   `auth=require_roles(Role.<LEVEL>)` following the role convention above, and `tags=` the API
+   versions it supports only when it does not support them all.
 4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/test_*.py` and the tool tests
    in `tests/components/tools/`; update `TOOLS.md` (or
    `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.

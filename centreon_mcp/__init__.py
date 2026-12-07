@@ -28,8 +28,8 @@ class Settings(BaseSettings):
     )
     mcp_icon_url: str | None = Field(
         default=None,
-        description="URL to an icon for your server. Displayed in client applications and on the "
-        "consent screen shown before an authentication plugin redirects users to its provider.",
+        description="URL (`https:` or `data:`) to an icon for your server. Displayed in client "
+        "applications and on the consent screen of plugins that proxy an OAuth identity provider.",
     )
     auth_plugin: str = Field(
         default="none",

@@ -61,7 +61,7 @@ cd centreon-mcp
 | `CENTREON_MCP_PORT`        | `False`  | `8000`      | TCP port the MCP HTTP server listens on.                               |
 | `CENTREON_MCP_LOG_LEVEL`   | `False`  | `INFO`      | Lowest severity level emitted by the MCP service logs.                 |
 | `CENTREON_MCP_WEBSITE_URL` | `False`  | `None`      | Website with more information about your server, shown in client apps. |
-| `CENTREON_MCP_ICON_URL`    | `False`  | `None`      | Icon of your server, shown in client apps and on the consent screen.   |
+| `CENTREON_MCP_ICON_URL`    | `False`  | `None`      | `https:` or `data:` URL of your server's icon, shown in client apps.   |
 
 > Setting `CENTREON_TLS_SECURE` to `False` disables TLS certificate verification and is not recommended in production.
 

@@ -69,7 +69,7 @@ cd centreon-mcp
 > If `CENTREON_CA_BUNDLE` is set while TLS verification is enabled but the path does not exist, the server refuses to start.
 
 > A server targets a single Centreon Web API version, set with `CENTREON_API_VERSION`, and only exposes the tools and prompts supporting it.
-> At startup, the server checks the Centreon Web version (`major.minor`) of every tenant the authentication plugin knows upfront, and refuses to start if any of them runs another version than `CENTREON_API_VERSION`.
+> At startup, the server checks the Centreon Web version (`major.minor`) of every tenant the authentication plugin knows upfront, and logs a warning if any of them runs another version than `CENTREON_API_VERSION`; the server starts anyway.
 
 > Available log level for Centreon service are: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
 

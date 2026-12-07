@@ -1,7 +1,5 @@
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
-import pytest
-
 from centreon_mcp import settings
 from centreon_mcp.__main__ import health, lifespan, main
 from centreon_mcp.auth.models import Tenant
@@ -84,11 +82,15 @@ async def test_lifespan(
     client.aclose.assert_awaited_once_with()
 
 
+@patch(f"{MODULE}.logger", new_callable=MagicMock)
 @patch(f"{MODULE}.AsyncClient", new_callable=MagicMock)
 @patch(f"{MODULE}.Platform.get_web_version", new_callable=AsyncMock)
 @patch(f"{MODULE}.auth", new_callable=MagicMock)
 async def test_lifespan_api_version_mismatch(
-    auth: MagicMock, platform_get_web_version: AsyncMock, async_client_cls: MagicMock
+    auth: MagicMock,
+    platform_get_web_version: AsyncMock,
+    async_client_cls: MagicMock,
+    logger: MagicMock,
 ):
 
     # Mock the Centreon client instantiated by the lifespan
@@ -105,20 +107,22 @@ async def test_lifespan_api_version_mismatch(
         for major, fix in [("25", "3"), ("26", "0"), ("24", "12")]
     ]
 
-    # Call test function: the server refuses to start, naming every mismatching tenant
-    with (
-        patch(f"{MODULE}.settings", settings.model_copy(update={"api_version": "25.10"})),
-        pytest.raises(RuntimeError) as error,
-    ):
+    # Call test function: the server starts anyway
+    started = False
+    with patch(f"{MODULE}.settings", settings.model_copy(update={"api_version": "25.10"})):
         async with lifespan(MagicMock()):
-            pass  # pragma: no cover
+            started = True
 
-    assert str(error.value) == (
-        "CENTREON_API_VERSION is 25.10, but these tenants run another Centreon Web API "
-        "version: tenant1 (https://centreon1): 26.10.0, tenant2 (https://centreon2): 24.10.12"
+    assert started
+
+    # Assert one warning names every mismatching tenant
+    logger.warning.assert_called_once_with(
+        "CENTREON_API_VERSION is %s, but these tenants run another Centreon Web API version: %s",
+        "25.10",
+        "tenant1 (https://centreon1): 26.10.0, tenant2 (https://centreon2): 24.10.12",
     )
 
-    # Assert the Centreon client is closed anyway
+    # Assert the Centreon client is closed
     client.aclose.assert_awaited_once_with()
 
 

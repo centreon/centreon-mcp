@@ -32,17 +32,21 @@ async def lifespan(app: FastMCP):
         tasks = [asyncio.create_task(Platform.get_web_version(tenant)) for tenant in tenants]
         versions = await asyncio.gather(*tasks)
 
-        # Refuse to start when a tenant runs another API version than the configured one. Tenants
-        # resolved per request, outside plugin.tenants(), cannot be checked here.
+        # Warn, without refusing to start, when a tenant runs another API version than the
+        # configured one: most of the API is unchanged across versions, so a mismatch is more
+        # likely to break a few calls than all of them. Tenants resolved per request, outside
+        # plugin.tenants(), cannot be checked here.
         mismatches = [
             f"{tenant.name} ({tenant.base_url}): {version.version}"
             for tenant, version in zip(tenants, versions)
             if not version.version.startswith(f"{settings.api_version}.")
         ]
         if mismatches:
-            raise RuntimeError(
-                f"CENTREON_API_VERSION is {settings.api_version}, but these tenants run another "
-                f"Centreon Web API version: {', '.join(mismatches)}"
+            logger.warning(
+                "CENTREON_API_VERSION is %s, but these tenants run another Centreon Web API "
+                "version: %s",
+                settings.api_version,
+                ", ".join(mismatches),
             )
 
         logger.info(
@@ -59,7 +63,7 @@ async def lifespan(app: FastMCP):
         yield
 
     finally:
-        # Close Centreon Client, also when startup is refused
+        # Close Centreon Client, also when startup fails
         await request.client.aclose()
 
 

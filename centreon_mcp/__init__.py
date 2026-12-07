@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     )
     api_version: Literal["25.10", "26.10"] = Field(
         default="25.10",
-        description="Centreon Web API version the server targets. Every tenant checked at startup "
-        "must run it, and only the tools and prompts supporting it are exposed.",
+        description="Centreon Web API version the server targets. A tenant checked at startup "
+        "running another version is logged as a warning, and only the tools and prompts "
+        "supporting it are exposed.",
     )
     auth_plugin: str = Field(
         default="none",

@@ -37,8 +37,8 @@ reads it when `run()` builds the HTTP app — mounts the built-in components plu
 `auth.plugin.components()`, enables only the components tagged with the configured version
 (`mcp.enable(tags={settings.api_version}, only=True)`), and runs. `lifespan` calls
 `platform/versions` on every tenant returned by `plugin.tenants()` to prove connectivity, and
-refuses to start (`RuntimeError` naming each tenant) when one runs another `major.minor` than
-`CENTREON_API_VERSION`. Tenants resolved per request, outside `tenants()`, are not checked.
+logs one warning naming each tenant that runs another `major.minor` than `CENTREON_API_VERSION`,
+without refusing to start. Tenants resolved per request, outside `tenants()`, are not checked.
 
 ## Architecture
 

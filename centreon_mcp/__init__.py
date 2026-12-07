@@ -26,6 +26,11 @@ class Settings(BaseSettings):
         default=None,
         description="URL to a website with more information about your server. Displayed in client applications",
     )
+    mcp_icon_url: str | None = Field(
+        default=None,
+        description="URL to an icon for your server. Displayed in client applications and on the "
+        "consent screen shown before an authentication plugin redirects users to its provider.",
+    )
     auth_plugin: str = Field(
         default="none",
         description="Name of the authentication plugin to load, among those registered under the "

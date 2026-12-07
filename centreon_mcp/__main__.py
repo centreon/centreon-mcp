@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastmcp import FastMCP
 from httpx import AsyncClient
+from mcp.types import Icon
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
@@ -47,7 +48,12 @@ async def lifespan(app: FastMCP):
     await request.client.aclose()
 
 
-mcp = FastMCP(name="Centreon MCP Server", lifespan=lifespan, website_url=settings.mcp_website_url)
+mcp = FastMCP(
+    name="Centreon MCP Server",
+    lifespan=lifespan,
+    website_url=settings.mcp_website_url,
+    icons=[Icon(src=settings.mcp_icon_url)] if settings.mcp_icon_url else None,
+)
 
 
 @mcp.custom_route("/health", methods=["GET"])

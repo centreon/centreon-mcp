@@ -61,10 +61,11 @@ cd centreon-mcp
 | `CENTREON_MCP_PORT`        | `False`  | `8000`      | TCP port the MCP HTTP server listens on.                               |
 | `CENTREON_MCP_LOG_LEVEL`   | `False`  | `INFO`      | Lowest severity level emitted by the MCP service logs.                 |
 | `CENTREON_MCP_WEBSITE_URL` | `False`  | `None`      | Website with more information about your server, shown in client apps. |
+| `CENTREON_MCP_ICON_URL`    | `False`  | `None`      | Icon of your server, shown in client apps and on the consent screen.   |
 
 > Setting `CENTREON_TLS_SECURE` to `False` disables TLS certificate verification and is not recommended in production.
 
-> If `CENTREON_CA_BUNDLE` is `None`, the system default CA store is used to verify the TLS certificate. 
+> If `CENTREON_CA_BUNDLE` is `None`, the system default CA store is used to verify the TLS certificate.
 > If `CENTREON_CA_BUNDLE` is set while TLS verification is enabled but the path does not exist, the server refuses to start.
 
 > Available log level for Centreon service are: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
@@ -115,11 +116,11 @@ Authentication is handled by a plugin, selected with the `CENTREON_AUTH_PLUGIN` 
 - which Centreon instance, and with which API token, each request targets;
 - which role the user is granted, and therefore which tools they can call.
 
-| Role     | Granted tools                                                                         |
-| -------- | ------------------------------------------------------------------------------------- |
-| `READER` | List, get and count tools.                                                            |
+| Role     | Granted tools                                                                          |
+| -------- | -------------------------------------------------------------------------------------- |
+| `READER` | List, get and count tools.                                                             |
 | `EDITOR` | `READER` tools, plus create/update tools and setting or cancelling monitoring actions. |
-| `ADMIN`  | `EDITOR` tools, plus delete tools and poller generate/reload.                         |
+| `ADMIN`  | `EDITOR` tools, plus delete tools and poller generate/reload.                          |
 
 Each plugin reads its own settings from `CENTREON_*` environment variables, described in its section below.
 

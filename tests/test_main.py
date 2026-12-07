@@ -1,5 +1,10 @@
+import importlib
 from unittest.mock import AsyncMock, MagicMock, call, patch
 
+import pytest
+from mcp.types import Icon
+
+import centreon_mcp.__main__
 from centreon_mcp import settings
 from centreon_mcp.__main__ import health, lifespan, main
 from centreon_mcp.auth.models import Tenant
@@ -88,3 +93,21 @@ async def test_health():
 
     # Check response
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "icon_url,icons",
+    [
+        (None, []),
+        ("https://example.com/icon.svg", [Icon(src="https://example.com/icon.svg")]),
+    ],
+)
+def test_icons(monkeypatch: pytest.MonkeyPatch, icon_url: str | None, icons: list[Icon]):
+
+    # The server is built at import time, so the module is reloaded to read the patched setting
+    monkeypatch.setattr(settings, "mcp_icon_url", icon_url)
+    try:
+        assert importlib.reload(centreon_mcp.__main__).mcp.icons == icons
+    finally:
+        monkeypatch.undo()
+        importlib.reload(centreon_mcp.__main__)

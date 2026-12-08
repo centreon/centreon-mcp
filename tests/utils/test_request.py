@@ -13,17 +13,20 @@ MODULE = "centreon_mcp.utils.request"
 @pytest.mark.parametrize(
     "headers,result",
     [
-        (None, None),
+        ({"Accept": "application/json"}, {"Accept": "application/json"}),
         (
-            {"X-AUTH-TOKEN": "centreon-api-token"},
-            {"X-AUTH-TOKEN": "************-token"},
+            {"Accept": "application/json", "X-AUTH-TOKEN": "centreon-api-token"},
+            {"Accept": "application/json", "X-AUTH-TOKEN": "************-token"},
         ),
     ],
 )
-async def test_hide(headers: dict | None, result: dict | None):
+async def test_hide(headers: dict, result: dict):
 
     # Call test function
     assert hide(headers) == result
+
+    # Assert the input headers are left untouched
+    assert headers.get("X-AUTH-TOKEN") in (None, "centreon-api-token")
 
 
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
@@ -32,8 +35,8 @@ async def test_request(logger: MagicMock):
     # Setup args
     method = "GET"
     endpoint = "some/endpoint"
-    params: dict = {}
-    payload: dict = {}
+    params = {"limit": 10, "page": None}
+    payload = {"name": "foo"}
     tenant = Tenant(
         name="default", base_url="http://centreon.example.com", api_token=SecretStr("tenant-token")
     )
@@ -54,11 +57,11 @@ async def test_request(logger: MagicMock):
     # Assert logger was called
     assert logger.debug.call_count == 2
 
-    # Assert request was called with good args
-    url = f"{tenant.base_url}/api/latest/{endpoint}"
-    headers = {"X-AUTH-TOKEN": tenant.token}
+    # Assert request was called with good args, None params dropped
+    url = "http://centreon.example.com/api/latest/some/endpoint"
+    headers = {"Accept": "application/json", "X-AUTH-TOKEN": "tenant-token"}
     client.request.assert_awaited_once_with(
-        method, url, headers=headers, json=payload, params=params
+        method, url, headers=headers, json=payload, params={"limit": 10}
     )
 
     # Assert request output

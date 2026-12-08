@@ -9,17 +9,14 @@ from centreon_mcp.auth.models import Tenant
 client: AsyncClient | None = None
 
 
-def hide(headers: dict | None) -> dict | None:
+def hide(headers: dict) -> dict:
     """
     Hide Centreon API token in headers for logging
     """
-    if headers is None:
-        return None
-
     hidden = deepcopy(headers)
-    token = headers["X-AUTH-TOKEN"]
-    size = 6
-    hidden["X-AUTH-TOKEN"] = (len(token) - size) * "*" + token[-size:]
+    if token := headers.get("X-AUTH-TOKEN"):
+        size = 6
+        hidden["X-AUTH-TOKEN"] = (len(token) - size) * "*" + token[-size:]
     return hidden
 
 
@@ -64,7 +61,8 @@ async def request(
     # Build request arguments
     tenant = tenant or await auth.plugin.tenant()
     url = f"{tenant.base_url}/api/latest/{endpoint}"
-    headers = {"X-AUTH-TOKEN": tenant.token} if tenant.token else None
+    raw = {"Accept": "application/json", "X-AUTH-TOKEN": tenant.token}
+    headers: dict[str, str] = {name: value for name, value in raw.items() if value is not None}
     params = params or {}
     params = {name: value for name, value in params.items() if value is not None}
 

@@ -1,6 +1,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from typing import get_args
 
 from fastmcp import FastMCP
 from httpx import AsyncClient
@@ -8,7 +9,7 @@ from mcp.types import Icon
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from centreon_mcp import auth, logger, settings
+from centreon_mcp import Settings, auth, logger, settings
 from centreon_mcp.components import components
 from centreon_mcp.types.platform import Platform
 from centreon_mcp.utils import request
@@ -27,25 +28,45 @@ async def lifespan(app: FastMCP):
     # Initialize Centreon client
     request.client = AsyncClient(verify=settings.verify, timeout=settings.client_timeout)
 
-    # Test Centreon API connectivity and get web version
-    tenants = await auth.plugin.tenants()
-    tasks = [asyncio.create_task(Platform.get_web_version(tenant)) for tenant in tenants]
-    versions = await asyncio.gather(*tasks)
-    logger.info(
-        "Connected Tenants: %s",
-        json.dumps(
-            [
-                {"name": tenant.name, "url": tenant.base_url, "version": version.version}
-                for tenant, version in zip(tenants, versions)
-            ],
-            indent=2,
-        ),
-    )
+    try:
+        # Test Centreon API connectivity and get web version
+        tenants = await auth.plugin.tenants()
+        tasks = [asyncio.create_task(Platform.get_web_version(tenant)) for tenant in tenants]
+        versions = await asyncio.gather(*tasks)
 
-    yield
+        # Warn, without refusing to start, when a tenant runs another API version than the
+        # configured one: most of the API is unchanged across versions, so a mismatch is more
+        # likely to break a few calls than all of them. Tenants resolved per request, outside
+        # plugin.tenants(), cannot be checked here.
+        mismatches = [
+            f"{tenant.name} ({tenant.base_url}): {version.version}"
+            for tenant, version in zip(tenants, versions)
+            if not version.version.startswith(f"{settings.api_version}.")
+        ]
+        if mismatches:
+            logger.warning(
+                "CENTREON_API_VERSION is %s, but these tenants run another Centreon Web API "
+                "version: %s",
+                settings.api_version,
+                ", ".join(mismatches),
+            )
 
-    # Close Centreon Client
-    await request.client.aclose()
+        logger.info(
+            "Connected Tenants: %s",
+            json.dumps(
+                [
+                    {"name": tenant.name, "url": tenant.base_url, "version": version.version}
+                    for tenant, version in zip(tenants, versions)
+                ],
+                indent=2,
+            ),
+        )
+
+        yield
+
+    finally:
+        # Close Centreon Client, also when startup fails
+        await request.client.aclose()
 
 
 mcp = FastMCP(
@@ -82,5 +103,15 @@ def main():
     # Import built in and plugin specific components
     [mcp.mount(server) for server in [*components, *auth.plugin.components()]]
 
+    # Hide the components tagged only with other Centreon API versions: untagged ones support every
+    # version, and enabling the configured version keeps those tagged with several
+    api_versions = set(get_args(Settings.model_fields["api_version"].annotation))
+    mcp.disable(tags=api_versions - {settings.api_version})
+    mcp.enable(tags={settings.api_version})
+
     # Start Centreon MCP
     mcp.run(transport="http", host=settings.mcp_host, port=settings.mcp_port)
+
+
+if __name__ == "__main__":
+    main()

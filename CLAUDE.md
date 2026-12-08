@@ -27,13 +27,19 @@ uv run coverage run --source centreon_mcp -m pytest tests && uv run coverage rep
 Configuration comes from the environment (or `.env`, loaded via `python-dotenv`); see the README
 table for the full set. `CENTREON_AUTH_PLUGIN` selects the authentication plugin (default `none`),
 and the Centreon connection settings belong to that plugin: the `none` plugin requires
-`CENTREON_BASE_URL` and refuses to start without it. The `FastMCP` app is built at import time as
-the module-level `mcp` in `centreon_mcp/__main__.py` (it must exist for `@mcp.custom_route`, which
-registers the unauthenticated `GET /health` liveness probe; it never contacts Centreon). `main()`
+`CENTREON_BASE_URL` and refuses to start without it. `CENTREON_API_VERSION` (`settings.api_version`,
+`25.10` or `26.10`, default `25.10`) selects the one Centreon Web API version the server targets.
+The `FastMCP` app is built at import time as the module-level `mcp` in `centreon_mcp/__main__.py`
+(it must exist for `@mcp.custom_route`, which registers the unauthenticated `GET /health` liveness
+probe; it never contacts Centreon). `main()`
 then loads the plugin, attaches its provider with `mcp.auth = auth.plugin.provider()` — FastMCP only
 reads it when `run()` builds the HTTP app — mounts the built-in components plus
-`auth.plugin.components()`, and runs. `lifespan` calls `platform/versions` on every tenant returned
-by `plugin.tenants()` to prove connectivity.
+`auth.plugin.components()`, hides the components tagged only with other API versions (the
+`Settings.api_version` literal values: `mcp.disable` them, then `mcp.enable` the configured one),
+and runs. `lifespan` calls
+`platform/versions` on every tenant returned by `plugin.tenants()` to prove connectivity, and
+logs one warning naming each tenant that runs another `major.minor` than `CENTREON_API_VERSION`,
+without refusing to start. Tenants resolved per request, outside `tenants()`, are not checked.
 
 ## Architecture
 
@@ -66,23 +72,27 @@ Three layers, and almost every change touches them in this order:
      `monitoring` is a package: its `__init__.py` holds the resource/entity/status tools and mounts
      `monitoring/actions.py` (list, set and cancel monitoring actions).
      Every tool declares `auth=require_roles(Role.<LEVEL>)` — a convention nothing enforces, and a
-     tool without it is open to every caller.
+     tool without it is open to every caller. An untagged component supports every Centreon API
+     version; only one missing from some version declares `tags=` the versions it supports, written
+     out (`tags={"26.10"}`), and `main()` hides it on the others. Tags are for tools appearing or
+     disappearing as a whole; per-model differences between versions go through the unions.
    - `components/prompts/` — the MCP prompts. `prompts/__init__.py` builds the `prompts` app and
      mounts one `FastMCP` sub-app per module. `diagnosis` holds `host_diagnosis(host_name)`
-     (`READER`), which returns a step-by-step plan that chains the read-only tools (`list_*`, `get_*`,
-     `count_*`) into a "Describe, Understand, Act" diagnosis of a host. Prompts declare
-     `require_roles` like tools do. Their text names tools, `model_type` values and filter fields,
-     so renaming any of them means updating the prompt too.
+     (`READER`), which returns a step-by-step plan that chains the
+     read-only tools (`list_*`, `get_*`, `count_*`) into a "Describe, Understand, Act"
+     diagnosis of a host. Prompts declare `require_roles` like tools do. Their text names tools,
+     `model_type` values and filter fields, so renaming any of them means updating the prompt too.
 
    A new domain module goes in the matching sub-package and is mounted from its `__init__.py`, not
    from `components/__init__.py`.
 
 `centreon_mcp/utils/request.py` is the single exit point to the Centreon API: resolves the
 `Tenant` (passed explicitly, else `auth.plugin.tenant()` for the current request), builds
-`{tenant.base_url}/api/latest/{endpoint}`, sends `tenant.token` as `X-AUTH-TOKEN`, logs a
-token-masked trace, and raises `CentreonAPIError` on non-2xx. It does not read request headers:
-choosing the token, including honouring a client-supplied `centreon-api-token` header, is the
-plugin's job in `tenant()`. The shared `AsyncClient` has no `base_url`; every request uses an
+`{tenant.base_url}/api/latest/{endpoint}`, sends `Accept: application/json` and `tenant.token`
+as `X-AUTH-TOKEN` when there is one, logs a token-masked trace, and raises `CentreonAPIError` on
+non-2xx. It does not read request headers: choosing the token, including honouring a client-supplied
+`centreon-api-token` header, is the plugin's job in `tenant()`. The shared `AsyncClient` has no
+`base_url`; every request uses an
 absolute URL.
 
 ### Pluggable authentication
@@ -99,7 +109,8 @@ absolute URL.
   logs it as a warning with traceback and denies too. Never raise `AuthenticationError` for plugin
   misconfiguration, or the fault is logged as a routine refusal.
 - `components()` is optional (default `[]`): `FastMCP` sub-apps the plugin mounts next to the
-  built-in ones, for deployment-specific tools. They must declare `require_roles` themselves.
+  built-in ones, for deployment-specific tools. They must declare `require_roles` themselves, and
+  API version `tags` only when they do not support every version.
 - Plugins are discovered through the `centreon_mcp.auth` entry-point group declared in
   `pyproject.toml`; `auth.load()` instantiates the one named by `CENTREON_AUTH_PLUGIN` into the
   module-level `auth.plugin`. A new plugin needs an entry-point line — and `uv sync` to register it.
@@ -138,18 +149,14 @@ package `__init__.py` backing a discriminated-union tool (`configuration`, `moni
 
 The models order given to `dispatch` is the order of the `model_type` enums MCP clients see:
 alphabetical for `configuration`, append-only elsewhere so existing enums keep their order.
-`tests/types/test_registries.py` checks that `model_type` is unique in each `MODELS`, and every
-client's companion class vars against its mixin type arguments and `model_type`. mypy cannot
-follow unions built at runtime: each module declares a `TYPE_CHECKING` fallback to the base class
-(`BaseFilter`, `BaseParams`, …) and `str` for the literals. `tests/components/tools/test_schemas.py`
-snapshots every tool schema (`oneOf`/`anyOf` order ignored); regenerate `snapshots/tools.json` with
-`UPDATE_TOOL_SCHEMAS=1` when the tool surface changes on purpose.
+mypy cannot follow unions built at runtime: each module declares a `TYPE_CHECKING` fallback to the
+base class (`BaseFilter`, `BaseParams`, …) and `str` for the literals.
 
 Two consequences to respect:
 
 - `model_type` is duplicated: the client's `model_type` class var keys the `MODELS_MIXIN_*` dicts
   and the tool literals, while each companion's `model_type` field discriminates the union. They
-  must stay identical (`tests/types/test_registries.py` checks it). The unions hold the views and
+  must stay identical. The unions hold the views and
   payloads; the `MODELS_MIXIN_*` dicts hold the clients.
 - Because Pydantic only validates that the payload is *one of* the union members, the tool must
   cross-check it against the selected `model_type`. Every tool calls `.check(model_type)` on its
@@ -192,11 +199,35 @@ reference:
    change. The mappings, unions and tool literals follow from its mixins: `monitoring_server`, for
    instance, is listable but not creatable because it only inherits `ListMixin`.
 3. Update the tools' docstrings listing the entities. A brand-new tool must also declare
-   `auth=require_roles(Role.<LEVEL>)` following the role convention above.
+   `auth=require_roles(Role.<LEVEL>)` following the role convention above, and `tags=` the API
+   versions it supports only when it does not support them all.
 4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/test_*.py` and the tool tests
-   in `tests/components/tools/`, regenerate the tool schema snapshot (`UPDATE_TOOL_SCHEMAS=1 uv run
-   pytest tests/components/tools/test_schemas.py`) and review its diff; update `TOOLS.md` (or
+   in `tests/components/tools/`; update `TOOLS.md` (or
    `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.
+
+### Models differing between Centreon API versions
+
+No model differs between versions yet. When one first does, it becomes a package, e.g.
+`types/configuration/host/`:
+
+```
+host/
+├── __init__.py   # exports the client (Host) matching settings.api_version
+├── base.py       # what every version shares: DESCRIPTION, model_type, common fields
+├── v25_10.py     # Filter, Order, Params, View and client (endpoint, mixins) for 25.10
+└── v26_10.py     # same for 26.10
+```
+
+- `base.py` holds only what **every** version shares (a Pydantic subclass cannot remove a field),
+  including `model_type`, so the client and its companions keep the same discriminator.
+- Version modules subclass the `base.py` classes. Filter `serialization_alias` values may differ per
+  version, and so does the client: `endpoint`, mixins. Requests only target `/api/latest/...`
+  and the mixins only list through `search` (`"<field> <operator>"` aliases): the unversioned
+  API Platform family (`/api/...`) is not supported yet.
+- A version unchanged from the previous one re-exports it (`from .v25_10 import *`).
+- The registry `__init__.py` keeps a single `MODELS = dispatch([...])` over the exported clients:
+  a version client without a mixin drops out of that mixin's enum and union, as long as another
+  client still has that mixin (`union()` and `Literal[tuple(...)]` cannot be built empty).
 
 `DESCRIPTION` dict entries are the descriptions the LLM client sees — they are the tool's real
 documentation, so write them for a model that has never seen Centreon (see `time_period.py` for

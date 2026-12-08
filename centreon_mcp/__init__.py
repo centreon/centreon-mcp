@@ -31,6 +31,12 @@ class Settings(BaseSettings):
         description="URL (`https:` or `data:`) to an icon for your server. Displayed in client "
         "applications and on the consent screen of plugins that proxy an OAuth identity provider.",
     )
+    api_version: Literal["25.10", "26.10"] = Field(
+        default="25.10",
+        description="Centreon Web API version the server targets. A tenant checked at startup "
+        "running another version is logged as a warning, and only the tools and prompts "
+        "supporting it are exposed.",
+    )
     auth_plugin: str = Field(
         default="none",
         description="Name of the authentication plugin to load, among those registered under the "

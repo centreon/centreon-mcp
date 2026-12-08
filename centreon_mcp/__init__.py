@@ -26,6 +26,11 @@ class Settings(BaseSettings):
         default=None,
         description="URL to a website with more information about your server. Displayed in client applications",
     )
+    mcp_icon_url: str | None = Field(
+        default=None,
+        description="URL (`https:` or `data:`) to an icon for your server. Displayed in client "
+        "applications and on the consent screen of plugins that proxy an OAuth identity provider.",
+    )
     api_version: Literal["25.10", "26.10"] = Field(
         default="25.10",
         description="Centreon Web API version the server targets. A tenant checked at startup "

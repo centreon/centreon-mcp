@@ -53,6 +53,7 @@ cd centreon-mcp
 
 | Name                       | Required | Default     | Description                                                            |
 | -------------------------- | -------- | ----------- | ---------------------------------------------------------------------- |
+| `CENTREON_API_VERSION`     | `False`  | `25.10`     | Centreon Web API version the server targets: `25.10` or `26.10`.       |
 | `CENTREON_AUTH_PLUGIN`     | `False`  | `none`      | Authentication plugin to load, see [Authentication](#authentication).  |
 | `CENTREON_CLIENT_TIMEOUT`  | `False`  | `30`        | Timeout, in seconds, for requests to the Centreon API.                 |
 | `CENTREON_TLS_SECURE`      | `False`  | `True`      | Whether to verify the Centreon server's TLS certificate.               |
@@ -66,6 +67,9 @@ cd centreon-mcp
 
 > If `CENTREON_CA_BUNDLE` is `None`, the system default CA store is used to verify the TLS certificate. 
 > If `CENTREON_CA_BUNDLE` is set while TLS verification is enabled but the path does not exist, the server refuses to start.
+
+> A server targets a single Centreon Web API version, set with `CENTREON_API_VERSION`, and only exposes the tools and prompts supporting it.
+> At startup, the server checks the Centreon Web version (`major.minor`) of every tenant the authentication plugin knows upfront, and logs a warning if any of them runs another version than `CENTREON_API_VERSION`; the server starts anyway.
 
 > Available log level for Centreon service are: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
 
@@ -122,6 +126,8 @@ Authentication is handled by a plugin, selected with the `CENTREON_AUTH_PLUGIN` 
 | `ADMIN`  | `EDITOR` tools, plus delete tools and poller generate/reload.                         |
 
 Each plugin reads its own settings from `CENTREON_*` environment variables, described in its section below.
+
+> A plugin may add its own tools and prompts to the server. An untagged tool or prompt is exposed whatever the Centreon Web API version; one that only supports some versions is tagged with them (e.g. `tags={"26.10"}`), and the server hides it when `CENTREON_API_VERSION` is another.
 
 ### `none` (default)
 

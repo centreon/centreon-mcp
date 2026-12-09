@@ -121,17 +121,23 @@ class HostFilter(BaseFilter):
 
 
 class HostMacro(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(description=DESCRIPTION["macro_name"])
     value: str | None = Field(None, description=DESCRIPTION["macro_value"])
     is_password: bool = Field(False, description=DESCRIPTION["macro_is_password"])
 
 
 class HostExtendedInformations(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     geo_coordinates: str | None = Field(None, description=DESCRIPTION["geo_coordinates"])
     comment: str | None = Field(None, description=DESCRIPTION["comment"])
 
 
 class HostCheckOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     command_id: int | None = Field(None, description=DESCRIPTION["command_id"])
     args: list[str] | None = Field(None, description=DESCRIPTION["args"])
     macros: list[HostMacro] | None = Field(None, description=DESCRIPTION["macros"])
@@ -146,6 +152,8 @@ class HostCheckOptionsUpdate(BaseModel):
 
 
 class HostSchedulingOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     max_check_attempts: int | None = Field(
         None, ge=1, description=DESCRIPTION["max_check_attempts"]
     )
@@ -164,6 +172,8 @@ class HostSchedulingOptions(BaseModel):
 
 
 class HostNotifications(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     enabled: Enablement | None = Field(None, description=DESCRIPTION["enabled"])
     contact_additive_inheritance: bool | None = Field(
         None, description=DESCRIPTION["contact_additive_inheritance"]
@@ -176,6 +186,8 @@ class HostNotifications(BaseModel):
 
 
 class HostDataProcessing(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     acknowledgment_timeout: int | None = Field(
         None, gt=0, description=DESCRIPTION["acknowledgment_timeout"]
     )

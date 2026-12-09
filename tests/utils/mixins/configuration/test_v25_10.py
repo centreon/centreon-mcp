@@ -6,7 +6,7 @@ from centreon_mcp.types.configuration.command import (
     CommandOrder,
     CommandParams,
 )
-from centreon_mcp.types.configuration.host import (
+from centreon_mcp.types.configuration.host.v25_10 import (
     Host,
     HostFilter,
     HostFullParams,
@@ -94,7 +94,7 @@ from centreon_mcp.types.configuration.time_period import (
     WeekDay,
 )
 
-from .base import (
+from ..base.v25_10 import (
     TestCreateMixinBase,
     TestDeleteMixinBase,
     TestListMixinBase,
@@ -103,7 +103,7 @@ from .base import (
     TestReadMixinBase,
 )
 
-MODULE = "centreon_mcp.utils.mixins"
+MODULE = "centreon_mcp.utils.mixins.v25_10"
 
 
 @pytest.mark.parametrize(
@@ -112,47 +112,55 @@ MODULE = "centreon_mcp.utils.mixins"
         (
             Host,
             HostFullParams.model_construct(),
-            "configuration/hosts",
+            "api/latest/configuration/hosts",
         ),
         (
             HostCategory,
             HostCategoryFullParams.model_construct(),
-            "configuration/hosts/categories",
+            "api/latest/configuration/hosts/categories",
         ),
         (
             HostGroup,
             HostGroupFullParams.model_construct(),
-            "configuration/hosts/groups",
+            "api/latest/configuration/hosts/groups",
         ),
         (
             HostSeverity,
             HostSeverityFullParams.model_construct(),
-            "configuration/hosts/severities",
+            "api/latest/configuration/hosts/severities",
         ),
         (
             HostTemplate,
             HostTemplateFullParams.model_construct(),
-            "configuration/hosts/templates",
+            "api/latest/configuration/hosts/templates",
         ),
-        (Service, ServiceFullParams.model_construct(), "configuration/services"),
-        (ServiceGroup, ServiceGroupFullParams.model_construct(), "configuration/services/groups"),
+        (Service, ServiceFullParams.model_construct(), "api/latest/configuration/services"),
+        (
+            ServiceGroup,
+            ServiceGroupFullParams.model_construct(),
+            "api/latest/configuration/services/groups",
+        ),
         (
             ServiceCategory,
             ServiceCategoryFullParams.model_construct(),
-            "configuration/services/categories",
+            "api/latest/configuration/services/categories",
         ),
         (
             ServiceTemplate,
             ServiceTemplateFullParams.model_construct(),
-            "configuration/services/templates",
+            "api/latest/configuration/services/templates",
         ),
         (
             ServiceSeverity,
             ServiceSeverityFullParams.model_construct(),
-            "configuration/services/severities",
+            "api/latest/configuration/services/severities",
         ),
-        (Command, CommandParams.model_construct(), "configuration/commands"),
-        (TimePeriod, TimePeriodFullParams.model_construct(), "configuration/timeperiods"),
+        (Command, CommandParams.model_construct(), "api/latest/configuration/commands"),
+        (
+            TimePeriod,
+            TimePeriodFullParams.model_construct(),
+            "api/latest/configuration/timeperiods",
+        ),
     ],
 )
 class TestCreateMixinConfiguration(TestCreateMixinBase):
@@ -162,17 +170,17 @@ class TestCreateMixinConfiguration(TestCreateMixinBase):
 @pytest.mark.parametrize(
     "model,endpoint",
     [
-        (Host, "configuration/hosts"),
-        (HostGroup, "configuration/hosts/groups"),
-        (HostCategory, "configuration/hosts/categories"),
-        (HostSeverity, "configuration/hosts/severities"),
-        (HostTemplate, "configuration/hosts/templates"),
-        (Service, "configuration/services"),
-        (ServiceGroup, "configuration/services/groups"),
-        (ServiceCategory, "configuration/services/categories"),
-        (ServiceTemplate, "configuration/services/templates"),
-        (ServiceSeverity, "configuration/services/severities"),
-        (TimePeriod, "configuration/timeperiods"),
+        (Host, "api/latest/configuration/hosts"),
+        (HostGroup, "api/latest/configuration/hosts/groups"),
+        (HostCategory, "api/latest/configuration/hosts/categories"),
+        (HostSeverity, "api/latest/configuration/hosts/severities"),
+        (HostTemplate, "api/latest/configuration/hosts/templates"),
+        (Service, "api/latest/configuration/services"),
+        (ServiceGroup, "api/latest/configuration/services/groups"),
+        (ServiceCategory, "api/latest/configuration/services/categories"),
+        (ServiceTemplate, "api/latest/configuration/services/templates"),
+        (ServiceSeverity, "api/latest/configuration/services/severities"),
+        (TimePeriod, "api/latest/configuration/timeperiods"),
     ],
 )
 class TestDeleteMixinConfiguration(TestDeleteMixinBase):
@@ -183,7 +191,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
     "endpoint,model_cls,model,partial_params,full_params",
     [
         (
-            "configuration/hosts/categories",
+            "api/latest/configuration/hosts/categories",
             HostCategory,
             HostCategoryView(
                 id=10, name="host_category_name", alias="host_category_alias", is_activated=True
@@ -199,7 +207,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
             ),
         ),
         (
-            "configuration/hosts/groups",
+            "api/latest/configuration/hosts/groups",
             HostGroup,
             HostGroupView(
                 id=10,
@@ -220,7 +228,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
             ),
         ),
         (
-            "configuration/hosts/severities",
+            "api/latest/configuration/hosts/severities",
             HostSeverity,
             HostSeverityView(
                 id=10,
@@ -241,7 +249,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
             ),
         ),
         (
-            "configuration/services/severities",
+            "api/latest/configuration/services/severities",
             ServiceSeverity,
             ServiceSeverityView(
                 id=10, name="name", alias="alias", level=10, icon_id=5, is_activated=True
@@ -252,7 +260,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
             ),
         ),
         (
-            "configuration/timeperiods",
+            "api/latest/configuration/timeperiods",
             TimePeriod,
             TimePeriodView(
                 id=5,
@@ -283,18 +291,18 @@ class TestPutMixinConfiguration(TestPutMixinBase):
         (
             Host,
             HostPartialParams.model_construct(),
-            "configuration/hosts",
+            "api/latest/configuration/hosts",
         ),
         (
             HostTemplate,
             HostTemplatePartialParams.model_construct(),
-            "configuration/hosts/templates",
+            "api/latest/configuration/hosts/templates",
         ),
-        (Service, ServicePartialParams.model_construct(), "configuration/services"),
+        (Service, ServicePartialParams.model_construct(), "api/latest/configuration/services"),
         (
             ServiceTemplate,
             ServiceTemplatePartialParams.model_construct(),
-            "configuration/services/templates",
+            "api/latest/configuration/services/templates",
         ),
     ],
 )
@@ -307,7 +315,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
     [
         (
             HostCategory,
-            "configuration/hosts/categories",
+            "api/latest/configuration/hosts/categories",
             {
                 "id": 10,
                 "name": "host_category_name",
@@ -317,7 +325,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
         (
             HostGroup,
-            "configuration/hosts/groups",
+            "api/latest/configuration/hosts/groups",
             {
                 "id": 10,
                 "name": "host_group_name",
@@ -328,7 +336,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
         (
             HostSeverity,
-            "configuration/hosts/severities",
+            "api/latest/configuration/hosts/severities",
             {
                 "id": 10,
                 "name": "host_severity_name",
@@ -340,7 +348,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
         (
             ServiceSeverity,
-            "configuration/services/severities",
+            "api/latest/configuration/services/severities",
             {
                 "id": 10,
                 "name": "name",
@@ -352,7 +360,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
         (
             TimePeriod,
-            "configuration/timeperiods",
+            "api/latest/configuration/timeperiods",
             {
                 "id": 5,
                 "name": "name",
@@ -377,7 +385,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             CommandOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "command_name"}}, {"is_locked": {"$eq": false}}]}]}',
             '{"name": "ASC"}',
-            "configuration/commands",
+            "api/latest/configuration/commands",
             {
                 "id": 10,
                 "name": "command_name",
@@ -394,7 +402,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             HostOrder(order="DESC", field="address"),
             '{"$or": [{"$and": [{"name": {"$lk": "host_name"}}]}]}',
             '{"address": "DESC"}',
-            "configuration/hosts",
+            "api/latest/configuration/hosts",
             {
                 "id": 10,
                 "name": "host_name",
@@ -413,7 +421,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             HostCategoryOrder(order="DESC", field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "host_category_name"}}]}]}',
             '{"alias": "DESC"}',
-            "configuration/hosts/categories",
+            "api/latest/configuration/hosts/categories",
             {
                 "id": 10,
                 "name": "host_category_name",
@@ -427,7 +435,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             HostGroupOrder(order="ASC", field="is_activated"),
             '{"$or": [{"$and": [{"alias": {"$lk": "host_group_alias"}}]}]}',
             '{"is_activated": "ASC"}',
-            "configuration/hosts/groups",
+            "api/latest/configuration/hosts/groups",
             {
                 "id": 10,
                 "name": "host_group_name",
@@ -442,7 +450,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             HostSeverityOrder(order="DESC", field="level"),
             '{"$or": [{"$and": [{"id": {"$eq": 10}}, {"level": {"$ge": 30}}]}]}',
             '{"level": "DESC"}',
-            "configuration/hosts/severities",
+            "api/latest/configuration/hosts/severities",
             {
                 "id": 10,
                 "name": "host_severity_name",
@@ -458,7 +466,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             HostTemplateOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"alias": {"$lk": "host_template_alias"}}]}]}',
             '{"name": "ASC"}',
-            "configuration/hosts/templates",
+            "api/latest/configuration/hosts/templates",
             {
                 "id": 10,
                 "name": "host_template_name",
@@ -472,7 +480,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             MonitoringServerOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "poller_name"}}]}]}',
             '{"name": "ASC"}',
-            "configuration/monitoring-servers",
+            "api/latest/configuration/monitoring-servers",
             {
                 "id": 10,
                 "name": "monitoring_server_name",
@@ -500,7 +508,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             ServiceOrder(order="DESC", field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_name"}}, {"severity.id": {"$eq": 10}}]}]}',
             '{"name": "DESC"}',
-            "configuration/services",
+            "api/latest/configuration/services",
             {
                 "id": 10,
                 "name": "service_name",
@@ -515,7 +523,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             ServiceGroupOrder(field="name"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_group_name"}}, {"hostgroup.id": {"$eq": 10}}]}]}',
             '{"name": "ASC"}',
-            "configuration/services/groups",
+            "api/latest/configuration/services/groups",
             {
                 "id": 10,
                 "name": "service_group_name",
@@ -529,7 +537,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             ServiceCategoryOrder(field="alias"),
             '{"$or": [{"$and": [{"alias": {"$lk": "service_category_alias"}}, {"host.id": {"$eq": 10}}]}]}',
             '{"alias": "ASC"}',
-            "configuration/services/categories",
+            "api/latest/configuration/services/categories",
             {
                 "id": 10,
                 "name": "service_category_name",
@@ -543,7 +551,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             ServiceTemplateOrder(field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "service_template_name"}}]}]}',
             '{"alias": "ASC"}',
-            "configuration/services/templates",
+            "api/latest/configuration/services/templates",
             {
                 "id": 10,
                 "name": "service_template_name",
@@ -557,7 +565,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             ServiceSeverityOrder(field="alias"),
             '{"$or": [{"$and": [{"name": {"$lk": "name"}}]}]}',
             '{"alias": "ASC"}',
-            "configuration/services/severities",
+            "api/latest/configuration/services/severities",
             {
                 "id": 10,
                 "name": "name",
@@ -573,7 +581,7 @@ class TestReadMixinConfiguration(TestReadMixinBase):
             TimePeriodOrder(field="name"),
             '{"$or": [{"$and": [{"alias": {"$lk": "alias"}}]}]}',
             '{"name": "ASC"}',
-            "configuration/timeperiods",
+            "api/latest/configuration/timeperiods",
             {
                 "id": 5,
                 "name": "name",

@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin
+from centreon_mcp.utils.mixins.v25_10 import CreateMixin, DeleteMixin, ListMixin
 
 DESCRIPTION = {
     "name": "Service group name",
@@ -78,7 +78,7 @@ class ServiceGroup(
     Client of the Centreon `configuration/services/groups` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/services/groups"
+    endpoint: ClassVar[str] = "api/latest/configuration/services/groups"
     model_type: ClassVar[str] = "service_group"
 
     view_cls: ClassVar[type[ServiceGroupView]] = ServiceGroupView

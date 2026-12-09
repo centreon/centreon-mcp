@@ -53,8 +53,19 @@ Three layers, and almost every change touches them in this order:
    Centreon API knowledge lives (endpoint paths, field names, quirks). Reshaping a response that
    diverges from what we expose (`AliasPath`, `field_validator(mode="before")`, as in
    `host_group.py` and `time_period.py`) stays on the view.
-2. **`centreon_mcp/utils/mixins.py`** — generic, reusable HTTP behaviour: `CreateMixin`, `ReadMixin`,
-   `ListMixin`, `UpdateMixin` (via `PutMixin`/`PatchMixin`), `DeleteMixin`, `SetMixin`, `CountMixin`.
+2. **`centreon_mcp/utils/mixins/`** — generic, reusable HTTP behaviour: `CreateMixin`, `ReadMixin`,
+   `ListMixin`, update (via `PutMixin`/`PatchMixin`), `DeleteMixin`, `SetMixin`, `CountMixin`.
+   `base.py` declares them, abstract and prefixed with `Base` (`BaseCreateMixin`,
+   `BaseListMixin`, `BaseUpdateMixin`, …: class vars and abstract methods), next to `BaseMixin`
+   and `dispatch`. Its only implementation is `BasePatchMixin`: `update` calls `patch`, which
+   sends the body as the `patch_content_type` class var each version module sets. The other
+   implementations live in the version modules: `v25_10.py` implements every mixin on the legacy
+   API (`search` filters, `application/json` PATCH); `v26_10.py` implements `ListMixin` (one
+   filter as query parameters, JSON-LD for the total, no OR, no sorting) and sets the
+   `PatchMixin` content type to `application/merge-patch+json` for API Platform, and re-exports
+   the others from `v25_10.py`. A client imports its mixins from its
+   version module; the registries' `dispatch` calls key on the `Base*` classes, so that clients of
+   both versions are filed alike.
    A client gets an operation by inheriting the mixin, parameterised with its own types; the mixins
    returning data (`ReadMixin[V]`, `ListMixin[F, O, V]`, `CountMixin[F, V]`, `PutMixin[P, F, V]`) are
    generic over the view (bound to `BaseView`) and build it from the client's `view_cls` class var.
@@ -62,7 +73,7 @@ Three layers, and almost every change touches them in this order:
    the companion class vars the unions are built from: `filter_cls`/`order_cls` (`ListMixin`),
    `filter_cls` (`CountMixin`), `full_params_cls` (`CreateMixin`, and `PutMixin` for the PUT it
    sends: one class var serves both), `params_cls` (`SetMixin`) and `partial_params_cls`
-   (`UpdateMixin`). `dispatch(models, mixins)` lists, for each mixin, the models inheriting it,
+   (`BaseUpdateMixin`). `dispatch(models, mixins)` lists, for each mixin, the models inheriting it,
    directly or not. Clients without a mixin
    (`Metric`, `TimelineEvent`, `Platform`) follow the same client/view split.
 3. **`centreon_mcp/components/`** — the MCP components, split by kind into two `FastMCP` sub-apps
@@ -88,12 +99,14 @@ Three layers, and almost every change touches them in this order:
 
 `centreon_mcp/utils/request.py` is the single exit point to the Centreon API: resolves the
 `Tenant` (passed explicitly, else `auth.plugin.tenant()` for the current request), builds
-`{tenant.base_url}/api/latest/{endpoint}`, sends `Accept: application/json` and `tenant.token`
-as `X-AUTH-TOKEN` when there is one, logs a token-masked trace, and raises `CentreonAPIError` on
-non-2xx. It does not read request headers: choosing the token, including honouring a client-supplied
-`centreon-api-token` header, is the plugin's job in `tenant()`. The shared `AsyncClient` has no
-`base_url`; every request uses an
-absolute URL.
+`{tenant.base_url}/{endpoint}` (every endpoint carries its API root: `api/latest/...` for the
+legacy API, `api/...` for the API Platform family), sends `accept` as `Accept` (default
+`application/json`; `application/ld+json` for an API Platform list total), `content_type` as
+`Content-Type` when given (`application/merge-patch+json`, required by the API Platform PATCH) and
+`tenant.token` as `X-AUTH-TOKEN` when there is one, logs a token-masked trace, and raises
+`CentreonAPIError` on non-2xx. It does not read request headers: choosing the token, including
+honouring a client-supplied `centreon-api-token` header, is the plugin's job in `tenant()`. The
+shared `AsyncClient` has no `base_url`; every request uses an absolute URL.
 
 ### Pluggable authentication
 
@@ -140,7 +153,7 @@ package `__init__.py` backing a discriminated-union tool (`configuration`, `moni
 `MODELS = dispatch([<models>], [<mixins>])` call, then derives in the same module:
 
 - the `MODELS_MIXIN_{LIST,CREATE,UPDATE,DELETE,SET,COUNT}` dicts, keyed by `model_type` from the
-  `dispatch` result for their mixin (`MODELS[ListMixin]`, …) — how a tool resolves the client
+  `dispatch` result for their mixin (`MODELS[BaseListMixin]`, …) — how a tool resolves the client
   class to call;
 - the unions (`ConfigurationFilter`, `MonitoringActionParams`, …) from the clients' companion class
   vars, with `utils.base.union()`, and the output unions (`Configuration`, `Monitoring`, …) from
@@ -201,30 +214,33 @@ reference:
 3. Update the tools' docstrings listing the entities. A brand-new tool must also declare
    `auth=require_roles(Role.<LEVEL>)` following the role convention above, and `tags=` the API
    versions it supports only when it does not support them all.
-4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/test_*.py` and the tool tests
-   in `tests/components/tools/`; update `TOOLS.md` (or
+4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/`
+   (`configuration/test_v<api_version>.py` for configuration, `test_*.py` elsewhere) and the tool
+   tests in `tests/components/tools/`; update `TOOLS.md` (or
    `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.
 
 ### Models differing between Centreon API versions
 
-No model differs between versions yet. When one first does, it becomes a package, e.g.
-`types/configuration/host/`:
+A model differing between versions is a package; `types/configuration/host/` is the reference:
 
 ```
 host/
 ├── __init__.py   # exports the client (Host) matching settings.api_version
-├── base.py       # what every version shares: DESCRIPTION, model_type, common fields
-├── v25_10.py     # Filter, Order, Params, View and client (endpoint, mixins) for 25.10
-└── v26_10.py     # same for 26.10
+├── v25_10.py     # DESCRIPTION, Filter, Order, Params, View and client for 25.10
+└── v26_10.py     # its own full set for 26.10, written from the 26.10 API reference
 ```
 
-- `base.py` holds only what **every** version shares (a Pydantic subclass cannot remove a field),
-  including `model_type`, so the client and its companions keep the same discriminator.
-- Version modules subclass the `base.py` classes. Filter `serialization_alias` values may differ per
-  version, and so does the client: `endpoint`, mixins. Requests only target `/api/latest/...`
-  and the mixins only list through `search` (`"<field> <operator>"` aliases): the unversioned
-  API Platform family (`/api/...`) is not supported yet.
-- A version unchanged from the previous one re-exports it (`from .v25_10 import *`).
+- Each version module is self-contained: it imports nothing from another version and declares
+  its own `DESCRIPTION`, companions, view and client, shaped as that version's API reference.
+  Only `model_type` must stay the same across versions, so the discriminator does not change.
+  Companion shapes may differ: the 26.10 `HostFullParams`/`HostPartialParams` are the nested API
+  Platform POST/PATCH bodies.
+- The client may differ too: `endpoint`, mixins. A client on the API Platform family (`api/...`)
+  takes its mixins from `utils/mixins/v26_10.py`.
+- `__init__.py` imports `v<api_version>` with `importlib` and exposes only its client as the
+  module-level `Host`; tests import the companions from the version module. Every
+  `Settings.api_version` value has its module: one unchanged from the previous version
+  re-exports it (`from .v26_10 import *`).
 - The registry `__init__.py` keeps a single `MODELS = dispatch([...])` over the exported clients:
   a version client without a mixin drops out of that mixin's enum and union, as long as another
   client still has that mixin (`union()` and `Literal[tuple(...)]` cannot be built empty).
@@ -238,11 +254,15 @@ format-heavy fields).
 - `asyncio_mode = "auto"` — async tests need no marker.
 - `tests/conftest.py` stuffs fake credentials into `os.environ` at import time; do not rely on a real
   `.env` in tests.
-- Mixin tests are shared abstract bases in `tests/utils/mixins/base.py` (`__test__ = False`),
-  subclassed per domain with `__test__ = True` and a `@pytest.mark.parametrize` table supplying
-  `model` (the client class)/`endpoint`/`params`. Adding an entity means adding rows, not new test
-  logic.
-- Everything is mocked at `centreon_mcp.utils.mixins.request` or at the component's client method —
+- Mixin tests are shared abstract bases in `tests/utils/mixins/base/` (`__test__ = False`), one
+  module per API version as the mixins: `v25_10.py`, and `v26_10.py`, which re-exports the 25.10
+  create and delete bases and declares its own list (single filter, sorting refused) and patch
+  bases. They are subclassed per domain with `__test__ = True` and a `@pytest.mark.parametrize`
+  table supplying `model` (the client class)/`endpoint`/`params`. Adding an entity means adding
+  rows, not new test logic. Configuration tables are split by API version under `tests/utils/mixins/configuration/`
+  (`test_v25_10.py`, `test_v26_10.py`), each subclassing the bases of its version.
+- Everything is mocked at the `request` of the mixin module sending it
+  (`centreon_mcp.utils.mixins.base`, `.v25_10` or `.v26_10`) or at the component's client method —
   no test hits the network. Component tests also patch the module `logger`.
 - Code that reaches `auth.plugin` (e.g. `utils/request.py`) is tested by patching the module's
   `auth` import (`patch("centreon_mcp.utils.request.auth")`) and stubbing `plugin.tenant` with an

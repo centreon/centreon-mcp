@@ -3,7 +3,13 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
+from centreon_mcp.utils.mixins.v25_10 import (
+    CreateMixin,
+    DeleteMixin,
+    ListMixin,
+    PutMixin,
+    ReadMixin,
+)
 
 DESCRIPTION = {
     "name": "Name for this host category",
@@ -66,7 +72,7 @@ class HostCategory(
     Client of the Centreon `configuration/hosts/categories` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/hosts/categories"
+    endpoint: ClassVar[str] = "api/latest/configuration/hosts/categories"
     model_type: ClassVar[str] = "host_category"
 
     view_cls: ClassVar[type[HostCategoryView]] = HostCategoryView

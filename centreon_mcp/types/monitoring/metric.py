@@ -20,7 +20,7 @@ class Metric:
     Client of the Centreon service metrics endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/hosts/{host_id}/services/{service_id}/metrics"
+    endpoint: ClassVar[str] = "api/latest/monitoring/hosts/{host_id}/services/{service_id}/metrics"
 
     @classmethod
     async def list(cls, host_id: int, service_id: int) -> list[MetricView]:

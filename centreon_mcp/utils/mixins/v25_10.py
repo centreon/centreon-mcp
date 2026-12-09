@@ -1,8 +1,7 @@
 import asyncio
 import json
-from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import Any, ClassVar
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -15,20 +14,23 @@ from centreon_mcp.utils.base import (
     Page,
     PageMetadata,
 )
+from centreon_mcp.utils.mixins.base import (
+    BaseCountMixin,
+    BaseCreateMixin,
+    BaseDeleteMixin,
+    BaseListMixin,
+    BasePatchMixin,
+    BasePutMixin,
+    BaseReadMixin,
+    BaseSetMixin,
+)
 from centreon_mcp.utils.request import request
 
 
-class BaseMixin:
-    model_type: ClassVar[str]
-    endpoint: ClassVar[str]
-
-
-class CreateMixin[Params: BaseParams](BaseMixin):
+class CreateMixin[Params: BaseParams](BaseCreateMixin[Params]):
     """
     Mixin to add to a Centreon Model a creation method via heritage
     """
-
-    full_params_cls: ClassVar[type[Params]]
 
     @classmethod
     async def create(cls, params: Params) -> bool:
@@ -41,12 +43,10 @@ class CreateMixin[Params: BaseParams](BaseMixin):
         return True
 
 
-class ReadMixin[View: BaseView](BaseMixin):
+class ReadMixin[View: BaseView](BaseReadMixin[View]):
     """
     Mixin to add to a Centreon client a get method via heritage
     """
-
-    view_cls: ClassVar[type[View]]
 
     @classmethod
     async def get(cls, model_id: int) -> View:
@@ -57,7 +57,7 @@ class ReadMixin[View: BaseView](BaseMixin):
         return cls.view_cls(**content)
 
 
-class DeleteMixin(BaseMixin):
+class DeleteMixin(BaseDeleteMixin):
     """
     Mixin to add to a Centreon Model a delete method via heritage
     """
@@ -83,26 +83,12 @@ class DeleteMixin(BaseMixin):
         return dict(zip(model_ids, results, strict=True))
 
 
-class UpdateMixin[PartialParams: BaseParams](BaseMixin, ABC):
-    """
-    Mixin to add to a Centreon Model a update method via heritage
-    """
-
-    partial_params_cls: ClassVar[type[PartialParams]]
-
-    @classmethod
-    @abstractmethod
-    async def update(cls, model_id: int, params: PartialParams) -> bool: ...
-
-
 class PutMixin[PartialParams: BaseParams, FullParams: BaseParams, View: BaseView](
-    UpdateMixin[PartialParams], ReadMixin[View]
+    BasePutMixin[PartialParams, FullParams, View], ReadMixin[View]
 ):
     """
     Mixin to add to a Centreon client an update method via heritage
     """
-
-    full_params_cls: ClassVar[type[FullParams]]
 
     @classmethod
     async def put(cls, model_id: int, params: FullParams) -> bool:
@@ -121,43 +107,25 @@ class PutMixin[PartialParams: BaseParams, FullParams: BaseParams, View: BaseView
         Return True if successful; otherwise, raise an exception.
         """
         current = await cls.get(model_id)
-        data = current.model_dump(exclude={"id"}, exclude_none=True)
+        data = current.model_dump(include=set(cls.full_params_cls.model_fields), exclude_none=True)
         data |= params.model_dump(exclude_none=True, exclude={"model_type"})
         return await cls.put(model_id, cls.full_params_cls(**data))
 
 
-class PatchMixin[PartialParams: BaseParams](UpdateMixin[PartialParams]):
+class PatchMixin[PartialParams: BaseParams](BasePatchMixin[PartialParams]):
     """
     Mixin to add to a Centreon Model a patch method via heritage
     """
 
-    @classmethod
-    async def patch(cls, model_id: int, params: PartialParams) -> bool:
-        """
-        Patch a resource using the model's endpoint.
-        Return True if successful; otherwise, raise an exception.
-        """
-        payload = params.model_dump(mode="json", exclude_none=True, exclude={"model_type"})
-        await request("PATCH", f"{cls.endpoint}/{model_id}", payload)
-        return True
-
-    @classmethod
-    async def update(cls, model_id: int, params: PartialParams) -> bool:
-        """
-        Update a resource using PATCH method.
-        Return True if successful; otherwise, raise an exception.
-        """
-        return await cls.patch(model_id, params)
+    patch_content_type = "application/json"
 
 
-class ListMixin[Filter: BaseFilter, Order: BaseOrder, View: BaseView](BaseMixin):
+class ListMixin[Filter: BaseFilter, Order: BaseOrder, View: BaseView](
+    BaseListMixin[Filter, Order, View]
+):
     """
     Mixin to add to a Centreon client a list method via heritage
     """
-
-    filter_cls: ClassVar[type[Filter]]
-    order_cls: ClassVar[type[Order]]
-    view_cls: ClassVar[type[View]]
 
     @classmethod
     async def list(
@@ -182,15 +150,10 @@ class ListMixin[Filter: BaseFilter, Order: BaseOrder, View: BaseView](BaseMixin)
         )
 
 
-class SetMixin[
-    Params: BaseModel,
-](BaseMixin):
+class SetMixin[Params: BaseModel](BaseSetMixin[Params]):
     """
     Mixin to add to a Centreon Model a set method via heritage
     """
-
-    set_endpoint: ClassVar[str]
-    params_cls: ClassVar[type[Params]]
 
     @classmethod
     async def set(cls, params: Params, resources: list[BaseResource]) -> bool:
@@ -208,13 +171,10 @@ class SetMixin[
         return True
 
 
-class CountMixin[Filter: BaseFilter, View: BaseView](BaseMixin):
+class CountMixin[Filter: BaseFilter, View: BaseView](BaseCountMixin[Filter, View]):
     """
     Mixin to add to a Centreon client a count method via heritage
     """
-
-    filter_cls: ClassVar[type[Filter]]
-    view_cls: ClassVar[type[View]]
 
     @classmethod
     async def count(cls, filters: Sequence[Filter] | None = None) -> View:
@@ -224,15 +184,3 @@ class CountMixin[Filter: BaseFilter, View: BaseView](BaseMixin):
         params = {"search": json.dumps(BaseFilter.join(filters))}
         content = await request("GET", cls.endpoint, params=params)
         return cls.view_cls(**content)
-
-
-def dispatch(
-    models: Sequence[type[BaseMixin]],
-    mixins: Sequence[type[BaseMixin]],
-) -> dict[type[BaseMixin], list[type[Any]]]:
-    """
-    For each mixin, list the models inheriting it, directly or not (a PutMixin model belongs to
-    UpdateMixin), in the given models order: it becomes the order of the tools' model_type enums.
-    Models are typed `type[Any]` so that callers can annotate each list with its own mixin.
-    """
-    return {mixin: [model for model in models if issubclass(model, mixin)] for mixin in mixins}

@@ -11,10 +11,10 @@ MODULE = "centreon_mcp.types.configuration.monitoring_server"
 @pytest.mark.parametrize(
     "action,monitoring_server_id,endpoint",
     [
-        ("generate", 10, "configuration/monitoring-servers/10/generate"),
-        ("generate", None, "configuration/monitoring-servers/generate"),
-        ("reload", 10, "configuration/monitoring-servers/10/reload"),
-        ("reload", None, "configuration/monitoring-servers/reload"),
+        ("generate", 10, "api/latest/configuration/monitoring-servers/10/generate"),
+        ("generate", None, "api/latest/configuration/monitoring-servers/generate"),
+        ("reload", 10, "api/latest/configuration/monitoring-servers/10/reload"),
+        ("reload", None, "api/latest/configuration/monitoring-servers/reload"),
     ],
 )
 @patch(f"{MODULE}.request", new_callable=AsyncMock)

@@ -53,11 +53,12 @@ def host_diagnosis(
         1. Call `list_configurations` with `model_type="host"` and
            `filters=[{{"model_type": "host", "host_name": "{host_name}"}}]`.
            Note its id (referred to as `<host id>` below), alias, address, monitoring server
-           (id and name), templates, groups (ids and names), categories, check intervals and
-           `is_activated`.
+           (`monitoring_server` or `poller`: id and name), templates, its activation flag
+           (`is_activated` or `activated`) and, when returned, groups (ids and names), categories
+           and check intervals.
            - If no host is returned, tell the user that host "{host_name}" does not exist (or is not
              visible with their permissions) and stop.
-           - If `is_activated` is false, the host is disabled in the configuration: it is not
+           - If the activation flag is false, the host is disabled in the configuration: it is not
              monitored at all, which is already a finding. Report it and skip to the final answer.
 
         ## Step 2 - Real-time state of the host

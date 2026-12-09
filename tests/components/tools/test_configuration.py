@@ -32,7 +32,7 @@ MODULE = "centreon_mcp.components.tools.configuration"
         "time_period",
     ],
 )
-@patch("centreon_mcp.utils.mixins.ListMixin.list", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.ListMixin.list", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_list_configurations(
     logger: MagicMock,
@@ -93,7 +93,7 @@ async def test_list_configurations(
         "time_period",
     ],
 )
-@patch("centreon_mcp.utils.mixins.CreateMixin.create", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.CreateMixin.create", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_create_configuration(
     logger: MagicMock,
@@ -143,7 +143,7 @@ async def test_create_configuration(
         "time_period",
     ],
 )
-@patch("centreon_mcp.utils.mixins.PutMixin.update", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.PutMixin.update", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_put_configuration(
     logger: MagicMock,
@@ -181,7 +181,7 @@ async def test_put_configuration(
     "model_type",
     ["host_template", "host", "service", "service_template"],
 )
-@patch("centreon_mcp.utils.mixins.PatchMixin.update", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.PatchMixin.update", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_patch_configuration(
     logger: MagicMock,
@@ -225,7 +225,7 @@ async def test_patch_configuration(
         "time_period",
     ],
 )
-@patch("centreon_mcp.utils.mixins.DeleteMixin.delete", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.DeleteMixin.delete", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_delete_configurations(
     logger: MagicMock,

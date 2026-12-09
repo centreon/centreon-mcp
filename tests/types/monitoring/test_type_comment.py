@@ -30,4 +30,6 @@ async def test_set_comment(request: AsyncMock):
             }
         ]
     }
-    request.assert_awaited_once_with("POST", "monitoring/resources/comments", payload=payload)
+    request.assert_awaited_once_with(
+        "POST", "api/latest/monitoring/resources/comments", payload=payload
+    )

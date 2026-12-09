@@ -4,7 +4,13 @@ from typing import ClassVar, Literal
 from pydantic import BaseModel, Field, field_validator
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
+from centreon_mcp.utils.mixins.v25_10 import (
+    CreateMixin,
+    DeleteMixin,
+    ListMixin,
+    PutMixin,
+    ReadMixin,
+)
 
 DESCRIPTION = {
     "name": "Name for this time period",
@@ -134,7 +140,7 @@ class TimePeriod(
     Client of the Centreon `configuration/timeperiods` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/timeperiods"
+    endpoint: ClassVar[str] = "api/latest/configuration/timeperiods"
     model_type: ClassVar[str] = "time_period"
 
     view_cls: ClassVar[type[TimePeriodView]] = TimePeriodView

@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView, HostState
-from centreon_mcp.utils.mixins import ListMixin
+from centreon_mcp.utils.mixins.v25_10 import ListMixin
 
 
 class HostGroupOrder(BaseOrder):
@@ -35,7 +35,7 @@ class HostGroup(ListMixin[HostGroupFilter, HostGroupOrder, HostGroupView]):
     Client of the Centreon `monitoring/hostgroups` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/hostgroups"
+    endpoint: ClassVar[str] = "api/latest/monitoring/hostgroups"
     model_type: ClassVar[str] = "host_group"
 
     view_cls: ClassVar[type[HostGroupView]] = HostGroupView

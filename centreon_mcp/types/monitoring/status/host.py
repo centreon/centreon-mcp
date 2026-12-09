@@ -4,7 +4,7 @@ from pydantic import Field
 
 from centreon_mcp.types.monitoring.status.base import BaseStatusCountView
 from centreon_mcp.utils.base import BaseFilter
-from centreon_mcp.utils.mixins import CountMixin
+from centreon_mcp.utils.mixins.v25_10 import CountMixin
 
 
 class HostStatusCountFilter(BaseFilter):
@@ -31,7 +31,7 @@ class HostStatusCount(CountMixin[HostStatusCountFilter, HostStatusCountView]):
     Client of the Centreon `monitoring/hosts/status` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/hosts/status"
+    endpoint: ClassVar[str] = "api/latest/monitoring/hosts/status"
     model_type: ClassVar[str] = "host"
 
     view_cls: ClassVar[type[HostStatusCountView]] = HostStatusCountView

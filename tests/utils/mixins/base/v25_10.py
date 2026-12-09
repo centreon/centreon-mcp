@@ -11,7 +11,7 @@ from centreon_mcp.utils.base import (
     Page,
     PageMetadata,
 )
-from centreon_mcp.utils.mixins import (
+from centreon_mcp.utils.mixins.v25_10 import (
     CountMixin,
     CreateMixin,
     DeleteMixin,
@@ -23,7 +23,7 @@ from centreon_mcp.utils.mixins import (
 )
 from centreon_mcp.utils.request import CentreonAPIError
 
-MODULE = "centreon_mcp.utils.mixins"
+MODULE = "centreon_mcp.utils.mixins.v25_10"
 
 
 class TestCreateMixinBase:
@@ -167,7 +167,10 @@ class TestReadMixinBase:
 class TestPatchMixinBase:
     __test__ = False
 
-    @patch(f"{MODULE}.request", new_callable=AsyncMock)
+    # Body media type of the PATCH, overridden by the 26.10 base
+    content_type = "application/json"
+
+    @patch("centreon_mcp.utils.mixins.base.request", new_callable=AsyncMock)
     async def test_patch_mixin(
         self, request: AsyncMock, model: type[PatchMixin], params: BaseModel, endpoint: str
     ):
@@ -183,9 +186,11 @@ class TestPatchMixinBase:
 
         # Assert request called with right args
         payload = params.model_dump(mode="json", exclude_none=True, exclude={"model_type"})
-        request.assert_awaited_once_with("PATCH", f"{endpoint}/{model_id}", payload)
+        request.assert_awaited_once_with(
+            "PATCH", f"{endpoint}/{model_id}", payload, content_type=self.content_type
+        )
 
-    @patch(f"{MODULE}.PatchMixin.patch", new_callable=AsyncMock)
+    @patch("centreon_mcp.utils.mixins.base.BasePatchMixin.patch", new_callable=AsyncMock)
     async def test_update(
         self,
         patch_mixin: AsyncMock,

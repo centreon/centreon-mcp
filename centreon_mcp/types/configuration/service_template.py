@@ -10,7 +10,7 @@ from centreon_mcp.utils.base import (
     EnablementStatus,
     Macro,
 )
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
+from centreon_mcp.utils.mixins.v25_10 import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
     "name": "Service template name",
@@ -266,7 +266,7 @@ class ServiceTemplate(
     Client of the Centreon `configuration/services/templates` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/services/templates"
+    endpoint: ClassVar[str] = "api/latest/configuration/services/templates"
     model_type: ClassVar[str] = "service_template"
 
     view_cls: ClassVar[type[ServiceTemplateView]] = ServiceTemplateView

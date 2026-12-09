@@ -11,7 +11,7 @@ from centreon_mcp.utils.base import (
     Link,
     Macro,
 )
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
+from centreon_mcp.utils.mixins.v25_10 import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
     "name": "Service name",
@@ -246,7 +246,7 @@ class Service(
     Client of the Centreon `configuration/services` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/services"
+    endpoint: ClassVar[str] = "api/latest/configuration/services"
     model_type: ClassVar[str] = "service"
 
     view_cls: ClassVar[type[ServiceView]] = ServiceView

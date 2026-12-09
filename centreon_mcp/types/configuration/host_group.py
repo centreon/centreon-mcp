@@ -3,7 +3,13 @@ from typing import ClassVar, Literal
 from pydantic import AliasPath, Field, field_validator
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
+from centreon_mcp.utils.mixins.v25_10 import (
+    CreateMixin,
+    DeleteMixin,
+    ListMixin,
+    PutMixin,
+    ReadMixin,
+)
 
 DESCRIPTION = {
     "name": "Host group name",
@@ -82,7 +88,7 @@ class HostGroup(
     Client of the Centreon `configuration/hosts/groups` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/hosts/groups"
+    endpoint: ClassVar[str] = "api/latest/configuration/hosts/groups"
     model_type: ClassVar[str] = "host_group"
 
     view_cls: ClassVar[type[HostGroupView]] = HostGroupView

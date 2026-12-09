@@ -4,7 +4,7 @@ from typing import ClassVar, Literal
 from pydantic import BaseModel, Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView, ResourceType, Status
-from centreon_mcp.utils.mixins import ListMixin
+from centreon_mcp.utils.mixins.v25_10 import ListMixin
 
 # A resource is either a host or a service. A service always belongs to exactly one host, which is
 # its parent; a host has no parent. These descriptions are the only documentation the LLM client
@@ -110,7 +110,7 @@ class Resource(ListMixin[ResourceFilter, ResourceOrder, ResourceView]):
     Client of the Centreon `monitoring/resources` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/resources"
+    endpoint: ClassVar[str] = "api/latest/monitoring/resources"
 
     view_cls: ClassVar[type[ResourceView]] = ResourceView
     order_cls: ClassVar[type[ResourceOrder]] = ResourceOrder

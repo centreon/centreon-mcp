@@ -50,9 +50,13 @@ async def request(
     payload: dict | None = None,
     params: dict | None = None,
     tenant: Tenant | None = None,
+    content_type: str | None = None,
+    accept: str = "application/json",
 ) -> dict:
     """
-    Make request to Centreon API.
+    Make request to Centreon API. The endpoint is the path from the Centreon base URL, its API
+    root included (`api/latest/...`). `content_type` overrides the JSON content type of the payload,
+    `accept` the JSON media type asked for the response.
     """
     # Check Centreon Client is initialized
     if client is None:
@@ -60,8 +64,12 @@ async def request(
 
     # Build request arguments
     tenant = tenant or await auth.plugin.tenant()
-    url = f"{tenant.base_url}/api/latest/{endpoint}"
-    raw = {"Accept": "application/json", "X-AUTH-TOKEN": tenant.token}
+    url = f"{tenant.base_url}/{endpoint}"
+    raw = {
+        "Accept": accept,
+        "Content-Type": content_type,
+        "X-AUTH-TOKEN": tenant.token,
+    }
     headers: dict[str, str] = {name: value for name, value in raw.items() if value is not None}
     params = params or {}
     params = {name: value for name, value in params.items() if value is not None}

@@ -11,7 +11,13 @@ from centreon_mcp.utils.base import (
     Link,
     Macro,
 )
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin, ReadMixin
+from centreon_mcp.utils.mixins.v25_10 import (
+    CreateMixin,
+    DeleteMixin,
+    ListMixin,
+    PatchMixin,
+    ReadMixin,
+)
 
 DESCRIPTION = {
     "monitoring_server_id": "ID of the host's monitoring server",
@@ -205,7 +211,7 @@ class Host(
     Client of the Centreon `configuration/hosts` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/hosts"
+    endpoint: ClassVar[str] = "api/latest/configuration/hosts"
     model_type: ClassVar[str] = "host"
 
     view_cls: ClassVar[type[HostView]] = HostView

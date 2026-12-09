@@ -41,7 +41,7 @@ async def test_metric_list(request: AsyncMock):
     result = await Metric.list(host_id, service_id)
 
     # Assert request called with right args
-    endpoint = f"monitoring/hosts/{host_id}/services/{service_id}/metrics"
+    endpoint = f"api/latest/monitoring/hosts/{host_id}/services/{service_id}/metrics"
     request.assert_awaited_once_with("GET", endpoint)
 
     # Assert result

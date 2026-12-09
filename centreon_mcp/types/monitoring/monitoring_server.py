@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseView
-from centreon_mcp.utils.mixins import ListMixin
+from centreon_mcp.utils.mixins.v25_10 import ListMixin
 
 
 class MonitoringServerOrder(BaseOrder):
@@ -37,7 +37,7 @@ class MonitoringServer(
     Client of the Centreon `monitoring/servers` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/servers"
+    endpoint: ClassVar[str] = "api/latest/monitoring/servers"
     model_type: ClassVar[str] = "monitoring_server"
 
     view_cls: ClassVar[type[MonitoringServerView]] = MonitoringServerView

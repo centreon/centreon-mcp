@@ -5,22 +5,22 @@ from centreon_mcp.types.monitoring.actions.check import Check
 from centreon_mcp.types.monitoring.actions.comment import Comment
 from centreon_mcp.types.monitoring.actions.downtime import Downtime
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView, union
-from centreon_mcp.utils.mixins import DeleteMixin, ListMixin, SetMixin, dispatch
+from centreon_mcp.utils.mixins.base import BaseDeleteMixin, BaseListMixin, BaseSetMixin, dispatch
 
 # The tools expose their model_type enums in this order: append new clients to keep it
 MODELS = dispatch(
     [Acknowledgement, Downtime, Comment, Check],
-    [ListMixin, SetMixin, DeleteMixin],
+    [BaseListMixin, BaseSetMixin, BaseDeleteMixin],
 )
 
-MODELS_MIXIN_LIST: dict[str, type[ListMixin]] = {
-    model.model_type: model for model in MODELS[ListMixin]
+MODELS_MIXIN_LIST: dict[str, type[BaseListMixin]] = {
+    model.model_type: model for model in MODELS[BaseListMixin]
 }
-MODELS_MIXIN_SET: dict[str, type[SetMixin]] = {
-    model.model_type: model for model in MODELS[SetMixin]
+MODELS_MIXIN_SET: dict[str, type[BaseSetMixin]] = {
+    model.model_type: model for model in MODELS[BaseSetMixin]
 }
-MODELS_MIXIN_DELETE: dict[str, type[DeleteMixin]] = {
-    model.model_type: model for model in MODELS[DeleteMixin]
+MODELS_MIXIN_DELETE: dict[str, type[BaseDeleteMixin]] = {
+    model.model_type: model for model in MODELS[BaseDeleteMixin]
 }
 
 if TYPE_CHECKING:

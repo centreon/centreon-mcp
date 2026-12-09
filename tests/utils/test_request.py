@@ -29,12 +29,22 @@ async def test_hide(headers: dict, result: dict):
     assert headers.get("X-AUTH-TOKEN") in (None, "centreon-api-token")
 
 
+@pytest.mark.parametrize(
+    "media_types,media_headers",
+    [
+        ({}, {"Accept": "application/json"}),
+        (
+            {"content_type": "application/merge-patch+json", "accept": "application/ld+json"},
+            {"Accept": "application/ld+json", "Content-Type": "application/merge-patch+json"},
+        ),
+    ],
+)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
-async def test_request(logger: MagicMock):
+async def test_request(logger: MagicMock, media_types: dict, media_headers: dict):
 
     # Setup args
     method = "GET"
-    endpoint = "some/endpoint"
+    endpoint = "api/latest/some/endpoint"
     params = {"limit": 10, "page": None}
     payload = {"name": "foo"}
     tenant = Tenant(
@@ -52,14 +62,14 @@ async def test_request(logger: MagicMock):
 
     # Call test function
     with patch(f"{MODULE}.client", client):
-        result = await request(method, endpoint, payload, params, tenant=tenant)
+        result = await request(method, endpoint, payload, params, tenant=tenant, **media_types)
 
     # Assert logger was called
     assert logger.debug.call_count == 2
 
-    # Assert request was called with good args, None params dropped
+    # Assert request was called with good args, the media type headers and None params dropped
     url = "http://centreon.example.com/api/latest/some/endpoint"
-    headers = {"Accept": "application/json", "X-AUTH-TOKEN": "tenant-token"}
+    headers = media_headers | {"X-AUTH-TOKEN": "tenant-token"}
     client.request.assert_awaited_once_with(
         method, url, headers=headers, json=payload, params={"limit": 10}
     )
@@ -73,7 +83,7 @@ async def test_request_centreon_api_error(logger: MagicMock):
 
     # Setup args
     method = "GET"
-    endpoint = "some/endpoint"
+    endpoint = "api/latest/some/endpoint"
     params: dict = {}
     payload: dict = {}
     tenant = Tenant(
@@ -108,7 +118,7 @@ async def test_request_client_not_initialized():
         patch(f"{MODULE}.client", None),
         pytest.raises(RuntimeError, match="Centreon client is not initialized"),
     ):
-        _ = await request("GET", "some/endpoint")
+        _ = await request("GET", "api/latest/some/endpoint")
 
 
 def test_centreon_api_error_str():
@@ -149,7 +159,7 @@ async def test_request_non_json_response(logger: MagicMock):
 
     # Call test function
     with patch(f"{MODULE}.client", client):
-        result = await request("GET", "some/endpoint", tenant=tenant)
+        result = await request("GET", "api/latest/some/endpoint", tenant=tenant)
 
     # Assert raw text is returned and a warning was logged
     assert result == {"raw": "<html>Not JSON</html>"}

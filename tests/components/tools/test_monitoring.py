@@ -63,7 +63,7 @@ async def test_list_monitoring_resources(logger: MagicMock, list_mixin: AsyncMoc
         "monitoring_server",
     ],
 )
-@patch("centreon_mcp.utils.mixins.ListMixin.list", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.ListMixin.list", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_list_monitoring_entities(
     logger: MagicMock,
@@ -101,7 +101,7 @@ async def test_list_monitoring_entities(
     "model_type",
     ["host", "service"],
 )
-@patch("centreon_mcp.utils.mixins.CountMixin.count", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.CountMixin.count", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_count_monitoring_resource_by_status(
     logger: MagicMock,

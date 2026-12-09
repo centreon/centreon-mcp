@@ -43,5 +43,5 @@ async def test_acknowledgement_delete_(acknowledgement_get: AsyncMock, request: 
         "resources": [{"parent": {"id": host_id}, "id": service_id, "type": "service"}],
     }
     request.assert_awaited_once_with(
-        "DELETE", "monitoring/resources/acknowledgements", payload=payload
+        "DELETE", "api/latest/monitoring/resources/acknowledgements", payload=payload
     )

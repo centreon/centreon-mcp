@@ -21,5 +21,5 @@ class Platform:
         """
         Get platform web version.
         """
-        content = await request("GET", "platform/versions", tenant=tenant)
+        content = await request("GET", "api/latest/platform/versions", tenant=tenant)
         return Version(**content["web"])

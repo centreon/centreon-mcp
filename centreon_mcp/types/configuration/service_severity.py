@@ -3,7 +3,13 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PutMixin, ReadMixin
+from centreon_mcp.utils.mixins.v25_10 import (
+    CreateMixin,
+    DeleteMixin,
+    ListMixin,
+    PutMixin,
+    ReadMixin,
+)
 
 DESCRIPTION = {
     "name": "Name of the service severity",
@@ -73,7 +79,7 @@ class ServiceSeverity(
     Client of the Centreon `configuration/services/severities` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/services/severities"
+    endpoint: ClassVar[str] = "api/latest/configuration/services/severities"
     model_type: ClassVar[str] = "service_severity"
 
     view_cls: ClassVar[type[ServiceSeverityView]] = ServiceSeverityView

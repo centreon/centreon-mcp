@@ -4,7 +4,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView, HostState
-from centreon_mcp.utils.mixins import DeleteMixin, ListMixin, SetMixin
+from centreon_mcp.utils.mixins.v25_10 import DeleteMixin, ListMixin, SetMixin
 
 
 class DowntimeOrder(BaseOrder):
@@ -77,8 +77,8 @@ class Downtime(
     Client of the Centreon `monitoring/downtimes` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/downtimes"
-    set_endpoint: ClassVar[str] = "monitoring/resources/downtime"
+    endpoint: ClassVar[str] = "api/latest/monitoring/downtimes"
+    set_endpoint: ClassVar[str] = "api/latest/monitoring/resources/downtime"
     model_type: ClassVar[str] = "downtime"
 
     view_cls: ClassVar[type[DowntimeView]] = DowntimeView

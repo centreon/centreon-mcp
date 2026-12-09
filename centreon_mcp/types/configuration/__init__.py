@@ -14,11 +14,11 @@ from centreon_mcp.types.configuration.service_severity import ServiceSeverity
 from centreon_mcp.types.configuration.service_template import ServiceTemplate
 from centreon_mcp.types.configuration.time_period import TimePeriod
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView, union
-from centreon_mcp.utils.mixins import (
-    CreateMixin,
-    DeleteMixin,
-    ListMixin,
-    UpdateMixin,
+from centreon_mcp.utils.mixins.base import (
+    BaseCreateMixin,
+    BaseDeleteMixin,
+    BaseListMixin,
+    BaseUpdateMixin,
     dispatch,
 )
 
@@ -39,20 +39,20 @@ MODELS = dispatch(
         ServiceTemplate,
         TimePeriod,
     ],
-    [ListMixin, CreateMixin, UpdateMixin, DeleteMixin],
+    [BaseListMixin, BaseCreateMixin, BaseUpdateMixin, BaseDeleteMixin],
 )
 
-MODELS_MIXIN_LIST: dict[str, type[ListMixin]] = {
-    model.model_type: model for model in MODELS[ListMixin]
+MODELS_MIXIN_LIST: dict[str, type[BaseListMixin]] = {
+    model.model_type: model for model in MODELS[BaseListMixin]
 }
-MODELS_MIXIN_CREATE: dict[str, type[CreateMixin]] = {
-    model.model_type: model for model in MODELS[CreateMixin]
+MODELS_MIXIN_CREATE: dict[str, type[BaseCreateMixin]] = {
+    model.model_type: model for model in MODELS[BaseCreateMixin]
 }
-MODELS_MIXIN_UPDATE: dict[str, type[UpdateMixin]] = {
-    model.model_type: model for model in MODELS[UpdateMixin]
+MODELS_MIXIN_UPDATE: dict[str, type[BaseUpdateMixin]] = {
+    model.model_type: model for model in MODELS[BaseUpdateMixin]
 }
-MODELS_MIXIN_DELETE: dict[str, type[DeleteMixin]] = {
-    model.model_type: model for model in MODELS[DeleteMixin]
+MODELS_MIXIN_DELETE: dict[str, type[BaseDeleteMixin]] = {
+    model.model_type: model for model in MODELS[BaseDeleteMixin]
 }
 
 if TYPE_CHECKING:

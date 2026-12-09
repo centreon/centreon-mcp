@@ -68,7 +68,7 @@ async def list_configurations(
     if filters is not None:
         [f.check(model_type) for f in filters]
 
-    # The mapping is typed with the generic ListMixin; model_type guarantees a Configuration model
+    # The mapping is typed with the generic BaseListMixin; model_type guarantees a Configuration model
     result = await MODELS_MIXIN_LIST[model_type].list(filters, limit, page, order)
     return cast(Page[Configuration], result)
 

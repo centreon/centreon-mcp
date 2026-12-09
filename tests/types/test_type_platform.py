@@ -19,7 +19,7 @@ async def test_platform_get_web_version(request: AsyncMock):
     result = await Platform.get_web_version(tenant)
 
     # Assert request called with right args
-    request.assert_awaited_once_with("GET", "platform/versions", tenant=tenant)
+    request.assert_awaited_once_with("GET", "api/latest/platform/versions", tenant=tenant)
 
     # Assert result
     assert result == version

@@ -96,7 +96,7 @@ class TimelineEvent:
         """
         List timeline events for a host.
         """
-        endpoint = f"monitoring/hosts/{host_id}/timeline"
+        endpoint = f"api/latest/monitoring/hosts/{host_id}/timeline"
         return await cls._list(endpoint, filters, limit, page, order)
 
     @classmethod
@@ -112,5 +112,5 @@ class TimelineEvent:
         """
         List timeline events for a service.
         """
-        endpoint = f"monitoring/hosts/{host_id}/services/{service_id}/timeline"
+        endpoint = f"api/latest/monitoring/hosts/{host_id}/services/{service_id}/timeline"
         return await cls._list(endpoint, filters, limit, page, order)

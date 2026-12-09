@@ -4,7 +4,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseParams, BaseResource
-from centreon_mcp.utils.mixins import SetMixin
+from centreon_mcp.utils.mixins.v25_10 import SetMixin
 from centreon_mcp.utils.request import request
 
 
@@ -20,8 +20,8 @@ class Comment(SetMixin[CommentParams]):
     Client of the Centreon `monitoring/resources/comments` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/resources/comments"
-    set_endpoint: ClassVar[str] = "monitoring/resources/comments"
+    endpoint: ClassVar[str] = "api/latest/monitoring/resources/comments"
+    set_endpoint: ClassVar[str] = "api/latest/monitoring/resources/comments"
     model_type: ClassVar[str] = "comment"
 
     params_cls: ClassVar[type[CommentParams]] = CommentParams

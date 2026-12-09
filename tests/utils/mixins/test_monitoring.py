@@ -33,15 +33,20 @@ from centreon_mcp.types.monitoring.status.service import (
     ServiceStatusCountFilter,
 )
 
-from .base import TestCountMixinBase, TestDeleteMixinBase, TestListMixinBase, TestSetMixinBase
+from .base.v25_10 import (
+    TestCountMixinBase,
+    TestDeleteMixinBase,
+    TestListMixinBase,
+    TestSetMixinBase,
+)
 
-MODULE = "centreon_mcp.utils.mixins"
+MODULE = "centreon_mcp.utils.mixins.v25_10"
 
 
 @pytest.mark.parametrize(
     "model,endpoint",
     [
-        (Downtime, "monitoring/downtimes"),
+        (Downtime, "api/latest/monitoring/downtimes"),
     ],
 )
 class TestDeleteMixinMonitoring(TestDeleteMixinBase):
@@ -57,7 +62,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             AcknowledgementOrder(order="ASC", field="host.state"),
             '{"$or": []}',
             '{"host.state": "ASC"}',
-            "monitoring/acknowledgements",
+            "api/latest/monitoring/acknowledgements",
             {
                 "id": 10,
                 "host_id": 10,
@@ -79,7 +84,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             DowntimeOrder(order="DESC", field="start_time"),
             '{"$or": [{"$and": [{"host.name": {"$lk": "host_name"}}, {"is_fixed": {"$eq": true}}]}]}',
             '{"start_time": "DESC"}',
-            "monitoring/downtimes",
+            "api/latest/monitoring/downtimes",
             {
                 "id": 10,
                 "author_id": 10,
@@ -98,7 +103,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             MonitoringServerOrder(order="ASC", field="name"),
             '{"$or": [{"$and": [{"id": {"$eq": 10}}, {"name": {"$lk": "poller_name"}}]}]}',
             '{"name": "ASC"}',
-            "monitoring/servers",
+            "api/latest/monitoring/servers",
             {"id": 10, "name": "monitoring_server_name", "is_running": True},
         ),
         (
@@ -107,7 +112,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             HostGroupOrder(order="ASC", field="host.state"),
             '{"$or": [{"$and": [{"host.address": {"$lk": "host_address"}}, {"poller.id": {"$eq": 10}}]}]}',
             '{"host.state": "ASC"}',
-            "monitoring/hostgroups",
+            "api/latest/monitoring/hostgroups",
             {
                 "id": 10,
                 "name": "HOST_group_name",
@@ -119,7 +124,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             ServiceGroupOrder(order="ASC", field="host.state"),
             '{"$or": [{"$and": [{"host.address": {"$lk": "host_address"}}, {"poller.id": {"$eq": 10}}]}]}',
             '{"host.state": "ASC"}',
-            "monitoring/servicegroups",
+            "api/latest/monitoring/servicegroups",
             {
                 "id": 10,
                 "name": "service_group_name",
@@ -131,7 +136,7 @@ class TestDeleteMixinMonitoring(TestDeleteMixinBase):
             ResourceOrder(order="DESC", field="host.address"),
             '{"$or": [{"$and": [{"parent_name": {"$lk": "parent_name"}}, {"information": {"$lk": "info_like"}}]}]}',
             '{"host.address": "DESC"}',
-            "monitoring/resources",
+            "api/latest/monitoring/resources",
             {
                 "id": 10,
                 "uuid": "resource_uuid",
@@ -160,7 +165,7 @@ class TestListMixinMonitoring(TestListMixinBase):
         (
             Acknowledgement,
             AcknowledgementParams(comment="comment"),
-            "monitoring/resources/acknowledge",
+            "api/latest/monitoring/resources/acknowledge",
             {
                 "acknowledgement": {
                     "comment": "comment",
@@ -182,7 +187,7 @@ class TestListMixinMonitoring(TestListMixinBase):
                 comment="comment",
                 with_services=True,
             ),
-            "monitoring/resources/downtime",
+            "api/latest/monitoring/resources/downtime",
             {
                 "downtime": {
                     "start_time": "2026-07-21T00:00:00Z",
@@ -197,7 +202,7 @@ class TestListMixinMonitoring(TestListMixinBase):
         (
             Check,
             CheckParams(is_forced=True),
-            "monitoring/resources/check",
+            "api/latest/monitoring/resources/check",
             {
                 "check": {"is_forced": True},
             },
@@ -215,7 +220,7 @@ class TestSetMixinMonitoring(TestSetMixinBase):
             HostStatusCount,
             [HostStatusCountFilter(host_group_name="host_group_name")],
             '{"$or": [{"$and": [{"host_group.name": {"$lk": "host_group_name"}}]}]}',
-            "monitoring/hosts/status",
+            "api/latest/monitoring/hosts/status",
             {
                 "total": 10,
                 "pending": {"total": 1},
@@ -228,7 +233,7 @@ class TestSetMixinMonitoring(TestSetMixinBase):
             ServiceStatusCount,
             [ServiceStatusCountFilter(service_category_name="service_category_name")],
             '{"$or": [{"$and": [{"service_category.name": {"$lk": "service_category_name"}}]}]}',
-            "monitoring/services/status",
+            "api/latest/monitoring/services/status",
             {
                 "total": 10,
                 "pending": {"total": 1},

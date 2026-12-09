@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import ClassVar, Literal
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseResource, BaseView
-from centreon_mcp.utils.mixins import DeleteMixin, ListMixin, ReadMixin, SetMixin
+from centreon_mcp.utils.mixins.v25_10 import DeleteMixin, ListMixin, ReadMixin, SetMixin
 from centreon_mcp.utils.request import request
 
 
@@ -64,8 +64,8 @@ class Acknowledgement(
     Client of the Centreon `monitoring/acknowledgements` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/acknowledgements"
-    set_endpoint: ClassVar[str] = "monitoring/resources/acknowledge"
+    endpoint: ClassVar[str] = "api/latest/monitoring/acknowledgements"
+    set_endpoint: ClassVar[str] = "api/latest/monitoring/resources/acknowledge"
     model_type: ClassVar[str] = "acknowledgement"
 
     view_cls: ClassVar[type[AcknowledgementView]] = AcknowledgementView
@@ -96,5 +96,5 @@ class Acknowledgement(
             "disacknowledgement": {"with_services": False},
             "resources": [resource.dump()],
         }
-        await request("DELETE", "monitoring/resources/acknowledgements", payload=payload)
+        await request("DELETE", "api/latest/monitoring/resources/acknowledgements", payload=payload)
         return True

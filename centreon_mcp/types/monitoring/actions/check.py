@@ -3,7 +3,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from centreon_mcp.utils.base import BaseParams
-from centreon_mcp.utils.mixins import SetMixin
+from centreon_mcp.utils.mixins.v25_10 import SetMixin
 
 
 class CheckParams(BaseParams):
@@ -23,8 +23,8 @@ class Check(SetMixin[CheckParams]):
     Client of the Centreon `monitoring/resources/check` endpoint.
     """
 
-    endpoint: ClassVar[str] = "monitoring/resources/check"
-    set_endpoint: ClassVar[str] = "monitoring/resources/check"
+    endpoint: ClassVar[str] = "api/latest/monitoring/resources/check"
+    set_endpoint: ClassVar[str] = "api/latest/monitoring/resources/check"
     model_type: ClassVar[str] = "check"
 
     params_cls: ClassVar[type[CheckParams]] = CheckParams

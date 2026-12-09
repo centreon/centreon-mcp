@@ -18,7 +18,7 @@ MODULE = "centreon_mcp.components.tools.monitoring.actions"
     "model_type",
     ["acknowledgement", "downtime"],
 )
-@patch("centreon_mcp.utils.mixins.ListMixin.list", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.ListMixin.list", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_list_monitoring_actions(
     logger: MagicMock,
@@ -86,7 +86,7 @@ async def test_set_monitoring_action(
     "model_type",
     ["acknowledgement", "downtime"],
 )
-@patch("centreon_mcp.utils.mixins.DeleteMixin.delete", new_callable=AsyncMock)
+@patch("centreon_mcp.utils.mixins.v25_10.DeleteMixin.delete", new_callable=AsyncMock)
 @patch(f"{MODULE}.logger", new_callable=MagicMock)
 async def test_cancel_monitoring_actions(
     logger: MagicMock,

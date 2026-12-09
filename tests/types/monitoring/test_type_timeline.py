@@ -35,7 +35,9 @@ async def test_timeline_list_for_host(request: AsyncMock):
         "page": page,
         "sort_by": '{"type": "ASC"}',
     }
-    request.assert_awaited_once_with("GET", f"monitoring/hosts/{host_id}/timeline", params=params)
+    request.assert_awaited_once_with(
+        "GET", f"api/latest/monitoring/hosts/{host_id}/timeline", params=params
+    )
 
     # Assert results
     assert result == Page(
@@ -69,7 +71,9 @@ async def test_timeline_list_for_service(request: AsyncMock):
         "sort_by": '{"type": "ASC"}',
     }
     request.assert_awaited_once_with(
-        "GET", f"monitoring/hosts/{host_id}/services/{service_id}/timeline", params=params
+        "GET",
+        f"api/latest/monitoring/hosts/{host_id}/services/{service_id}/timeline",
+        params=params,
     )
 
     # Assert results

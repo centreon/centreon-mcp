@@ -4,7 +4,7 @@ from typing import ClassVar, Literal
 from pydantic import BaseModel, Field
 
 from centreon_mcp.utils.base import BaseFilter, BaseOrder, BaseParams, BaseView
-from centreon_mcp.utils.mixins import CreateMixin, ListMixin
+from centreon_mcp.utils.mixins.v25_10 import CreateMixin, ListMixin
 
 
 class CommandType(IntEnum):
@@ -97,7 +97,7 @@ class Command(
     Client of the Centreon `configuration/commands` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/commands"
+    endpoint: ClassVar[str] = "api/latest/configuration/commands"
     model_type: ClassVar[str] = "command"
 
     view_cls: ClassVar[type[CommandView]] = CommandView

@@ -10,7 +10,7 @@ from centreon_mcp.utils.base import (
     EnablementStatus,
     Macro,
 )
-from centreon_mcp.utils.mixins import CreateMixin, DeleteMixin, ListMixin, PatchMixin
+from centreon_mcp.utils.mixins.v25_10 import CreateMixin, DeleteMixin, ListMixin, PatchMixin
 
 DESCRIPTION = {
     "name": "Host template name",
@@ -226,7 +226,7 @@ class HostTemplate(
     Client of the Centreon `configuration/hosts/templates` endpoint.
     """
 
-    endpoint: ClassVar[str] = "configuration/hosts/templates"
+    endpoint: ClassVar[str] = "api/latest/configuration/hosts/templates"
     model_type: ClassVar[str] = "host_template"
 
     view_cls: ClassVar[type[HostTemplateView]] = HostTemplateView

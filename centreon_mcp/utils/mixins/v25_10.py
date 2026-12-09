@@ -107,7 +107,7 @@ class PutMixin[PartialParams: BaseParams, FullParams: BaseParams, View: BaseView
         Return True if successful; otherwise, raise an exception.
         """
         current = await cls.get(model_id)
-        data = current.model_dump(exclude={"id"}, exclude_none=True)
+        data = current.model_dump(include=set(cls.full_params_cls.model_fields), exclude_none=True)
         data |= params.model_dump(exclude_none=True, exclude={"model_type"})
         return await cls.put(model_id, cls.full_params_cls(**data))
 

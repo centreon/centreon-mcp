@@ -172,6 +172,20 @@ async def test_base_filter_forbid_unknown_field():
         Filter.model_validate({"model_type": "filter", "name": "srv-01"})
 
 
+@pytest.mark.parametrize(
+    "cls,data",
+    [
+        (BaseOrder, {"model_type": "host", "field": "name", "direction": "DESC"}),
+        (BaseParams, {"model_type": "host", "is_activated": False}),
+    ],
+)
+async def test_base_forbid_unknown_field(cls: type[BaseOrder | BaseParams], data: dict):
+
+    # Call test method and assert error: an unknown field must not be silently ignored
+    with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+        cls.model_validate(data)
+
+
 async def test_base_filter_join():
 
     # Setup args

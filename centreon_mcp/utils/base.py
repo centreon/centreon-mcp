@@ -93,6 +93,9 @@ class Link(BaseModel):
 
 
 class BaseOrder(BaseModel):
+    # Reject unknown fields: an ignored, misspelled field would silently change the sort.
+    model_config = ConfigDict(extra="forbid")
+
     model_type: str
 
     field: str
@@ -170,6 +173,9 @@ class BaseFilter(BaseModel):
 
 
 class BaseParams(BaseModel):
+    # Reject unknown fields: an ignored, misspelled field would silently leave the value unchanged.
+    model_config = ConfigDict(extra="forbid")
+
     model_type: str
 
     def check(self, model_type: str):

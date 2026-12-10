@@ -1,4 +1,10 @@
 import pytest
+from utils.mixins.v26_10 import (
+    TestCreateMixinBase,
+    TestDeleteMixinBase,
+    TestListMixinBase,
+    TestPatchMixinBase,
+)
 
 from centreon_mcp.types.configuration.host.v26_10 import (
     Host,
@@ -8,13 +14,6 @@ from centreon_mcp.types.configuration.host.v26_10 import (
     HostPartialParams,
 )
 
-from ..base.v26_10 import (
-    TestCreateMixinBase,
-    TestDeleteMixinBase,
-    TestListMixinBase,
-    TestPatchMixinBase,
-)
-
 
 @pytest.mark.parametrize(
     "model,params,endpoint",
@@ -22,7 +21,7 @@ from ..base.v26_10 import (
         (Host, HostFullParams.model_construct(), "api/configuration/hosts"),
     ],
 )
-class TestCreateMixinConfiguration(TestCreateMixinBase):
+class TestCreateMixin(TestCreateMixinBase):
     __test__ = True
 
 
@@ -32,7 +31,7 @@ class TestCreateMixinConfiguration(TestCreateMixinBase):
         (Host, "api/configuration/hosts"),
     ],
 )
-class TestDeleteMixinConfiguration(TestDeleteMixinBase):
+class TestDeleteMixin(TestDeleteMixinBase):
     __test__ = True
 
 
@@ -46,7 +45,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         ),
     ],
 )
-class TestPatchMixinConfiguration(TestPatchMixinBase):
+class TestPatchMixin(TestPatchMixinBase):
     __test__ = True
 
 
@@ -71,5 +70,5 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
     ],
 )
-class TestListMixinConfiguration(TestListMixinBase):
+class TestListMixin(TestListMixinBase):
     __test__ = True

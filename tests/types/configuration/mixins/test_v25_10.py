@@ -1,4 +1,12 @@
 import pytest
+from utils.mixins.v25_10 import (
+    TestCreateMixinBase,
+    TestDeleteMixinBase,
+    TestListMixinBase,
+    TestPatchMixinBase,
+    TestPutMixinBase,
+    TestReadMixinBase,
+)
 
 from centreon_mcp.types.configuration.command import (
     Command,
@@ -94,15 +102,6 @@ from centreon_mcp.types.configuration.time_period import (
     WeekDay,
 )
 
-from ..base.v25_10 import (
-    TestCreateMixinBase,
-    TestDeleteMixinBase,
-    TestListMixinBase,
-    TestPatchMixinBase,
-    TestPutMixinBase,
-    TestReadMixinBase,
-)
-
 MODULE = "centreon_mcp.utils.mixins.v25_10"
 
 
@@ -163,7 +162,7 @@ MODULE = "centreon_mcp.utils.mixins.v25_10"
         ),
     ],
 )
-class TestCreateMixinConfiguration(TestCreateMixinBase):
+class TestCreateMixin(TestCreateMixinBase):
     __test__ = True
 
 
@@ -183,7 +182,7 @@ class TestCreateMixinConfiguration(TestCreateMixinBase):
         (TimePeriod, "api/latest/configuration/timeperiods"),
     ],
 )
-class TestDeleteMixinConfiguration(TestDeleteMixinBase):
+class TestDeleteMixin(TestDeleteMixinBase):
     __test__ = True
 
 
@@ -281,7 +280,7 @@ class TestDeleteMixinConfiguration(TestDeleteMixinBase):
         ),
     ],
 )
-class TestPutMixinConfiguration(TestPutMixinBase):
+class TestPutMixin(TestPutMixinBase):
     __test__ = True
 
 
@@ -306,7 +305,7 @@ class TestPutMixinConfiguration(TestPutMixinBase):
         ),
     ],
 )
-class TestPatchMixinConfiguration(TestPatchMixinBase):
+class TestPatchMixin(TestPatchMixinBase):
     __test__ = True
 
 
@@ -372,7 +371,7 @@ class TestPatchMixinConfiguration(TestPatchMixinBase):
         ),
     ],
 )
-class TestReadMixinConfiguration(TestReadMixinBase):
+class TestReadMixin(TestReadMixinBase):
     __test__ = True
 
 
@@ -593,5 +592,5 @@ class TestReadMixinConfiguration(TestReadMixinBase):
         ),
     ],
 )
-class TestListMixinConfiguration(TestListMixinBase):
+class TestListMixin(TestListMixinBase):
     __test__ = True

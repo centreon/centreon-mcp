@@ -214,10 +214,11 @@ reference:
 3. Update the tools' docstrings listing the entities. A brand-new tool must also declare
    `auth=require_roles(Role.<LEVEL>)` following the role convention above, and `tags=` the API
    versions it supports only when it does not support them all.
-4. Extend the `@pytest.mark.parametrize` tables in `tests/utils/mixins/`
-   (`configuration/test_v<api_version>.py` for configuration, `test_*.py` elsewhere) and the tool
-   tests in `tests/components/tools/`; update `TOOLS.md` (or
-   `PROMPTS.md` for prompts) and the README feature list if tool surface or capabilities changed.
+4. Extend the `@pytest.mark.parametrize` tables in `tests/types/`, next to the entity
+   (`configuration/mixins/test_v<api_version>.py` for configuration, the `test_mixins.py` of the
+   entity's `monitoring/` package elsewhere) and the tool tests in `tests/components/tools/`;
+   update `TOOLS.md` (or `PROMPTS.md` for prompts) and the README feature list if tool surface or
+   capabilities changed.
 
 ### Models differing between Centreon API versions
 
@@ -254,13 +255,19 @@ format-heavy fields).
 - `asyncio_mode = "auto"` — async tests need no marker.
 - `tests/conftest.py` stuffs fake credentials into `os.environ` at import time; do not rely on a real
   `.env` in tests.
-- Mixin tests are shared abstract bases in `tests/utils/mixins/base/` (`__test__ = False`), one
+- Mixin tests are shared abstract bases in `tests/utils/mixins/` (`__test__ = False`), one
   module per API version as the mixins: `v25_10.py`, and `v26_10.py`, which re-exports the 25.10
   create and delete bases and declares its own list (single filter, sorting refused) and patch
   bases. They are subclassed per domain with `__test__ = True` and a `@pytest.mark.parametrize`
   table supplying `model` (the client class)/`endpoint`/`params`. Adding an entity means adding
-  rows, not new test logic. Configuration tables are split by API version under `tests/utils/mixins/configuration/`
-  (`test_v25_10.py`, `test_v26_10.py`), each subclassing the bases of its version.
+  rows, not new test logic. The tables live in `tests/types/`, mirroring `centreon_mcp/types/`:
+  configuration tables are split by API version under `tests/types/configuration/mixins/`
+  (`test_v25_10.py`, `test_v26_10.py`), each subclassing the bases of its version; monitoring
+  tables sit in the `test_mixins.py` of `tests/types/monitoring/`, `monitoring/actions/` and
+  `monitoring/status/`. They import the bases as `utils.mixins.v<api_version>` (`tests/` is
+  on the import path). Those `tests/types/` sub-folders are packages (`__init__.py`) so the
+  `test_mixins.py` files do not collide; `tests/types/` itself is not, or it would shadow the
+  standard library `types`.
 - Everything is mocked at the `request` of the mixin module sending it
   (`centreon_mcp.utils.mixins.base`, `.v25_10` or `.v26_10`) or at the component's client method —
   no test hits the network. Component tests also patch the module `logger`.
